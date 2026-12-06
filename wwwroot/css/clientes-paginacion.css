@@ -1,0 +1,35 @@
+/* StreamingControl - paginacion y altura ajustable, solo Clientes */
+body.clientes-paginado .clientes-paginas {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  flex:0 0 auto;min-height:52px;padding:9px 15px;
+  border-top:1px solid #214974;background:#0b2342;
+  color:#a9c8ea;font:12px 'Segoe UI',Arial,sans-serif;
+}
+body.clientes-paginado .clientes-paginas-botones{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+body.clientes-paginado .clientes-pagina-btn{
+  min-width:32px;height:34px;padding:0 8px;border:1px solid #2a568b;
+  border-radius:7px;background:#0d2a4d;color:#dbeaff;font-weight:650;
+  font-size:12px;cursor:pointer;
+}
+body.clientes-paginado .clientes-pagina-btn.actual{background:#087df4;border-color:#198fff;color:white}
+body.clientes-paginado .clientes-pagina-btn:disabled{opacity:.4;cursor:default}
+body.clientes-paginado .clientes-pagina-btn:hover:not(:disabled){border-color:#36a4ff}
+body.clientes-paginado .tabla-scroll{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#3978bb #071a32}
+body.clientes-paginado .clientes-tabla{width:100%}
+body.clientes-paginado .clientes-tabla thead th{position:sticky;top:0;z-index:2}
+body.clientes-paginado .clientes-tabla tbody tr[hidden]{display:none!important}
+@media(min-width:900px) and (min-height:560px){
+  html:has(body.clientes-paginado),body.clientes-paginado{height:100%;overflow:hidden!important}
+  body.clientes-paginado .principal{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  body.clientes-paginado .topbar{flex:0 0 auto}
+  body.clientes-paginado main.contenido{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-top:12px!important;padding-bottom:8px!important}
+  body.clientes-paginado .clientes-cabecera{flex:0 0 auto;margin-bottom:12px!important}
+  body.clientes-paginado .clientes-kpis{flex:0 0 auto;margin-bottom:12px!important;gap:12px!important}
+  body.clientes-paginado .cliente-kpi{padding:12px 15px!important;min-height:75px!important}
+  body.clientes-paginado .cliente-kpi .simbolo{width:45px;height:45px;flex:0 0 45px}
+  body.clientes-paginado .listado{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+  body.clientes-paginado .listado-cabecera{flex:0 0 auto;padding:12px 16px!important}
+  body.clientes-paginado .tabla-scroll{flex:1 1 0;min-height:0;max-height:none}
+  body.clientes-paginado .demo{flex:0 0 auto;margin:5px 0 0;font-size:11px}
+}
+@media(max-width:650px){body.clientes-paginado .clientes-paginas{flex-wrap:wrap;justify-content:center}body.clientes-paginado .clientes-paginas-botones{justify-content:center}}

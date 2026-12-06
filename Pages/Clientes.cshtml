@@ -1,0 +1,1085 @@
+@page
+
+
+
+@model StreamingWeb.Pages.ClientesModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Clientes";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="~/css/clientes-paginacion.css" asp-append-version="true" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clientes - Streaming Control</title>
+
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
+
+    <style>
+            .clientes-cabecera {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+                .clientes-cabecera h1 {
+                    margin: 0 0 8px;
+                    font-size: 30px;
+                }
+
+            .btn-primario {
+                border: none;
+                background: linear-gradient(100deg, #087eff, #1260eb);
+                color: white;
+                padding: 13px 20px;
+                border-radius: 10px;
+                font-weight: 650;
+                cursor: pointer;
+            }
+
+                .btn-primario:hover {
+                    filter: brightness(1.15);
+                }
+
+            .clientes-kpis {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+                margin-bottom: 24px;
+            }
+
+            .cliente-kpi {
+                background: #0b203e;
+                border: 1px solid #24466e;
+                padding: 24px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+
+                .cliente-kpi .simbolo {
+                    background: #10468f;
+                    width: 56px;
+                    height: 56px;
+                    display: grid;
+                    place-items: center;
+                    border-radius: 12px;
+                    font-size: 27px;
+                }
+
+                .cliente-kpi:nth-child(2) .simbolo {
+                    background: #075c49;
+                }
+
+                .cliente-kpi:nth-child(3) .simbolo {
+                    background: #5723ab;
+                }
+
+                .cliente-kpi span {
+                    display: block;
+                    color: #afc5e5;
+                    font-size: 14px;
+                }
+
+                .cliente-kpi strong {
+                    font-size: 30px;
+                }
+
+            .listado {
+                background: #091d38;
+                border: 1px solid #22456c;
+                border-radius: 14px;
+                overflow: hidden;
+            }
+
+            .listado-cabecera {
+                padding: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+                .listado-cabecera h2 {
+                    margin: 0;
+                    font-size: 19px;
+                }
+
+            .buscar-cliente {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .buscar-cliente input {
+                    background: #102744;
+                    border: 1px solid #315479;
+                    border-radius: 9px;
+                    padding: 12px;
+                    color: white;
+                    outline: none;
+                    width: 240px;
+                }
+
+            .btn-buscar {
+                background: #16447e;
+                color: white;
+                border: 1px solid #2864a7;
+                border-radius: 8px;
+                padding: 12px;
+            }
+
+            .clientes-tabla {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+                .clientes-tabla th {
+                    background: #102b4c;
+                    color: #bcd5f3;
+                    text-align: left;
+                }
+
+                .clientes-tabla td,
+                .clientes-tabla th {
+                    padding: 15px;
+                }
+
+            .acciones {
+                display: flex;
+                gap: 7px;
+                align-items: center;
+            }
+
+            .accion {
+                border: 0;
+                border-radius: 7px;
+                padding: 9px 11px;
+                color: white;
+                cursor: pointer;
+            }
+
+            .editar {
+                background: #086fea;
+            }
+
+            .eliminar {
+                background: #dc2848;
+            }
+
+            .ver {
+                background: #294a72;
+            }
+
+            .sin-datos {
+                text-align: center;
+                padding: 30px;
+                color: #a9c1dd;
+            }
+
+            .alerta-exito {
+                background: #073c33;
+                border: 1px solid #149b76;
+                color: #a0ffe2;
+                padding: 13px;
+                margin-bottom: 20px;
+                border-radius: 9px;
+            }
+
+            /* VENTANA DE REGISTRO */
+
+            .modal-fondo {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                background: rgba(0, 0, 0, .78);
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+                overflow-y: auto;
+            }
+
+                .modal-fondo.abierto {
+                    display: flex;
+                }
+
+            .modal {
+                background: linear-gradient(145deg, #0c213e, #071830);
+                border: 1px solid #315987;
+                box-shadow: 0 25px 70px #000a;
+                width: 100%;
+                max-width: 570px;
+                border-radius: 17px;
+                padding: 26px;
+                max-height: 95vh;
+                overflow-y: auto;
+            }
+
+            .modal-cabecera {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 25px;
+            }
+
+                .modal-cabecera h2 {
+                    margin: 0;
+                    font-size: 22px;
+                }
+
+            .modal-cerrar {
+                background: transparent;
+                border: none;
+                font-size: 28px;
+                color: white;
+                cursor: pointer;
+            }
+
+            .campo {
+                margin-bottom: 20px;
+            }
+
+                .campo label {
+                    display: block;
+                    font-weight: 600;
+                    font-size: 14px;
+                    margin-bottom: 9px;
+                }
+
+                .campo input {
+                    width: 100%;
+                    background: #112a4b;
+                    border: 1px solid #355981;
+                    color: white;
+                    padding: 14px;
+                    border-radius: 9px;
+                    outline: none;
+                }
+
+                    .campo input:focus {
+                        border-color: #168dff;
+                    }
+
+                    .campo input::placeholder {
+                        color: #829bbb;
+                    }
+
+            .obligatorio {
+                color: #ff506f;
+            }
+
+            .dos-columnas {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .aviso-contacto {
+                color: #bed7ff;
+                background: #10366a;
+                border: 1px solid #187eff;
+                padding: 14px;
+                font-size: 13px;
+                border-radius: 9px;
+                line-height: 1.5;
+            }
+
+            .error-contacto {
+                color: #ffb4bd;
+                margin-top: 12px;
+            }
+
+            .modal-pie {
+                display: flex;
+                justify-content: flex-end;
+                gap: 12px;
+                margin-top: 25px;
+            }
+
+            .btn-cancelar {
+                background: #213a5c;
+                color: white;
+                border: 1px solid #395b85;
+                padding: 12px 20px;
+                border-radius: 9px;
+            }
+
+           @@media (max-width: 850px) {
+                .clientes-kpis {
+                    grid-template-columns: 1fr;
+                }
+
+                .clientes-cabecera {
+                    align-items: flex-start;
+                    flex-direction: column;
+                }
+
+                .dos-columnas {
+                    grid-template-columns: 1fr;
+                }
+
+                .buscar-cliente input {
+                    width: 180px;
+                }
+            }
+    
+/* ESTILO FINAL - MODULO CLIENTES */
+
+/* Fondo y distribucion */
+
+body {
+    background: #04132b;
+    color: #f3f7ff;
+}
+
+.clientes-cabecera {
+    margin-bottom: 24px;
+}
+
+.clientes-cabecera h1 {
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.clientes-cabecera .subtitulo {
+    font-size: 16px;
+    color: #9bbce7;
+}
+
+/* Boton nuevo cliente */
+
+.btn-primario {
+    background: linear-gradient(100deg, #067dff, #0868ec);
+    color: #ffffff;
+    border: 1px solid #188eff;
+    border-radius: 10px;
+    padding: 15px 23px;
+    font-size: 15px;
+    font-weight: 650;
+    box-shadow: 0 7px 20px #006aff20;
+    transition: .2s;
+}
+
+.btn-primario:hover {
+    background: #168fff;
+    transform: translateY(-1px);
+}
+
+/* Tarjetas de indicadores */
+
+.clientes-kpis {
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.cliente-kpi {
+    min-height: 115px;
+    padding: 20px;
+    background: linear-gradient(135deg, #081d39, #071831);
+    border: 1px solid #14528c;
+    border-radius: 12px;
+}
+
+.cliente-kpi .simbolo {
+    width: 65px;
+    height: 65px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #096ae0, #073f92);
+    color: white;
+    font-size: 30px;
+}
+
+.cliente-kpi:nth-child(2) .simbolo {
+    background: linear-gradient(135deg, #0bcb82, #078c68);
+}
+
+.cliente-kpi:nth-child(3) .simbolo {
+    background: linear-gradient(135deg, #8e2bff, #5320bc);
+}
+
+.cliente-kpi strong {
+    font-size: 33px;
+    font-weight: 750;
+}
+
+.cliente-kpi span {
+    color: #cadcf3;
+    margin-bottom: 5px;
+}
+
+/* Listado de clientes */
+
+.listado {
+    background: linear-gradient(135deg, #071c36, #06172e);
+    border: 1px solid #14518b;
+    border-radius: 12px;
+}
+
+.listado-cabecera {
+    padding: 18px 20px;
+}
+
+.listado-cabecera h2 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.buscar-cliente input {
+    background: #102847;
+    border: 1px solid #2a5988;
+    border-radius: 9px;
+    color: #ffffff;
+    width: 260px;
+}
+
+.buscar-cliente input:focus {
+    border-color: #078bff;
+}
+
+.clientes-tabla th {
+    background: #102b50;
+    color: #bad5f9;
+    font-size: 12px;
+    padding: 15px 17px;
+}
+
+.clientes-tabla td {
+    padding: 13px 17px;
+    font-size: 13px;
+    border-bottom: 1px solid #193b63;
+}
+
+.clientes-tabla tr:hover td {
+    background: #112d51;
+}
+
+/* Botones de acciones */
+
+.acciones {
+    gap: 8px;
+}
+
+.accion {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 17px;
+    border-radius: 8px;
+    transition: .2s;
+}
+
+.accion:hover {
+    filter: brightness(1.25);
+}
+
+.editar {
+    background: linear-gradient(135deg, #168fff, #0056dc);
+}
+
+.eliminar {
+    background: linear-gradient(135deg, #ff3c61, #cb143d);
+}
+
+.ver {
+    background: #18375f;
+    border: 1px solid #285181;
+}
+
+/* Ventana flotante */
+
+.modal-fondo {
+    background: rgba(0, 6, 19, .72);
+    backdrop-filter: blur(3px);
+}
+
+.modal {
+    max-width: 575px;
+    background: linear-gradient(145deg, #092142, #06172f);
+    border: 1px solid #1366ad;
+    border-radius: 13px;
+    padding: 23px;
+    box-shadow: 0 25px 80px #000b;
+}
+
+.modal-cabecera {
+    margin-bottom: 24px;
+}
+
+.modal-cabecera h2 {
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.modal-cerrar {
+    font-size: 28px;
+    color: #e9f3ff;
+}
+
+.modal form {
+    background: #102849;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.campo label {
+    font-size: 14px;
+    color: #edf5ff;
+    margin-bottom: 9px;
+}
+
+.campo input {
+    background: #0c294c;
+    border: 1px solid #285b91;
+    padding: 14px 15px;
+    font-size: 14px;
+    border-radius: 9px;
+    color: white;
+}
+
+.campo input:focus {
+    border-color: #038cff;
+    box-shadow: 0 0 0 2px #087eff20;
+}
+
+.aviso-contacto {
+    background: #07346f;
+    border: 1px solid #057df1;
+    border-radius: 9px;
+    color: #d6eaff;
+    font-size: 13px;
+    padding: 15px;
+}
+
+.modal-pie {
+    padding-top: 5px;
+}
+
+.btn-cancelar {
+    background: #173b66;
+    border: 1px solid #346294;
+    padding: 13px 22px;
+    font-weight: 650;
+}
+
+@@media (max-width: 850px) { {
+    .clientes-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .clientes-cabecera {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dos-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    .modal {
+        padding: 16px;
+    }
+}
+
+.input-con-icono {
+    position: relative;
+}
+
+.input-con-icono input {
+    padding-left: 52px;
+}
+
+.input-con-icono span {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    color: white;
+}
+
+.icono-whatsapp {
+    background: #00c963;
+}
+
+.icono-telegram {
+    background: #159ddd;
+}
+
+            </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <div class="overlay"
+             id="overlay"
+             onclick="cerrarMenu()"></div>
+
+        <!-- MENU LATERAL -->
+
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="play">▶</div>
+                <span>Streaming <strong>Control</strong></span>
+            </div>
+
+            <nav class="menu" aria-label="Menú principal">
+                <a asp-page="/Panel"><span class="icono">⌂</span> Inicio</a>
+                <a asp-page="/Clientes" class="activo"><span class="icono">♧</span> Clientes</a>
+                <a asp-page="/CuentasStreaming"><span class="icono">▣</span> Cuentas Streaming</a>
+                <a asp-page="/HistorialVentas"><span class="icono">▤</span> Registro de ventas</a>
+                <a asp-page="/Reportes"><span class="icono">▥</span> Reportes</a>
+                <div class="menu-separador"></div>
+                <button type="button" onclick="pendiente('Usuarios')"><span class="icono">♙</span> Usuarios</button>
+            </nav>
+
+            <div class="cerrar-contenedor">
+                <form method="post" asp-page="/Panel" asp-page-handler="Salir">
+                    <button type="submit" class="btn-salir">
+                        ↪ Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO -->
+
+        <div class="principal">
+
+            <header class="topbar">
+                <div class="top-left">
+                    <button type="button"
+                            class="hamburguesa"
+                            onclick="abrirMenu()">
+                        ☰
+                    </button>
+
+                    <span class="top-titulo">
+                        ▶ Streaming Control
+                    </span>
+                </div>
+
+                <div class="top-right">
+                    <div class="usuario">
+                        <div class="avatar">A</div>
+                        <div>
+                            <strong>@User.Identity?.Name</strong>
+                            <small>Administrador</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="contenido">
+
+                <div class="clientes-cabecera">
+                    <div>
+                        <h1>Clientes</h1>
+                        <p class="subtitulo">
+                            Gestiona los clientes registrados en el sistema.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="btn-primario"
+                            onclick="nuevoCliente()">
+                        ＋ Nuevo cliente
+                    </button>
+                </div>
+
+                @if (TempData["Exito"] != null)
+                {
+                    <div class="alerta-exito">
+                        @TempData["Exito"]
+                    </div>
+                }
+
+                <!-- INDICADORES -->
+
+                <section class="clientes-kpis">
+
+                    <div class="cliente-kpi">
+                        <div class="simbolo">👥</div>
+                        <div>
+                            <span>Total de clientes</span>
+                            <strong>@Model.TotalClientes</strong>
+                        </div>
+                    </div>
+
+                    <div class="cliente-kpi">
+                        <div class="simbolo">☎</div>
+                        <div>
+                            <span>Con número</span>
+                            <strong>@Model.ConNumero</strong>
+                        </div>
+                    </div>
+
+                    <div class="cliente-kpi">
+                        <div class="simbolo">✈</div>
+                        <div>
+                            <span>Con Telegram</span>
+                            <strong>@Model.ConTelegram</strong>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- LISTADO -->
+
+                <section class="listado">
+
+                    <div class="listado-cabecera">
+                        <h2>Listado de clientes</h2>
+
+                        <form method="get" class="buscar-cliente">
+                            <input type="search"
+                                   name="Buscar"
+                                   value="@Model.Buscar"
+                                   placeholder="Buscar cliente..."
+                                   aria-label="Buscar cliente" />
+
+                            <button type="submit" class="btn-buscar">
+                                Buscar
+                            </button>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Buscar))
+                            {
+                                <a asp-page="/Clientes"
+                                   style="color:#81bcff">
+                                    Limpiar
+                                </a>
+                            }
+                        </form>
+                    </div>
+
+                    <div class="tabla-scroll">
+                        <table class="clientes-tabla">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>NOMBRE</th>
+                                    <th>NÚMERO</th>
+                                    <th>TELEGRAM</th>
+                                    <th>ACCIONES</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.ListaClientes.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="sin-datos">
+                                            No se encontraron clientes.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    int fila = 0;
+
+                                    foreach (var cliente in Model.ListaClientes)
+                                    {
+                                        fila++;
+
+                                        <tr>
+                                            <td>@fila</td>
+                                            <td>@cliente.Nombre</td>
+                                            <td>@(cliente.Numero ?? "-")</td>
+                                            <td>@(cliente.Telegram ?? "-")</td>
+
+                                            <td>
+                                                <div class="acciones">
+
+                                                    <button type="button"
+                                                            class="accion editar"
+                                                            title="Editar"
+                                                            data-id="@cliente.Id"
+                                                            data-nombre="@cliente.Nombre"
+                                                            data-numero="@cliente.Numero"
+                                                            data-telegram="@cliente.Telegram"
+                                                            onclick="editarCliente(this)">
+                                                        ✎
+                                                    </button>
+
+                                                    <button type="button"
+                                                            class="accion ver"
+                                                            title="Ver"
+                                                            data-nombre="@cliente.Nombre"
+                                                            data-numero="@cliente.Numero"
+                                                            data-telegram="@cliente.Telegram"
+                                                            onclick="verCliente(this)">
+                                                        ◉
+                                                    </button>
+
+                                                    <form method="post"
+                                                          asp-page-handler="Eliminar"
+                                                          asp-route-id="@cliente.Id"
+                                                          onsubmit="return confirm('¿Seguro que deseas eliminar este cliente?');">
+
+                                                        <button type="submit"
+                                                                class="accion eliminar"
+                                                                title="Eliminar">
+                                                            🗑
+                                                        </button>
+
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <p class="demo">
+                    Mostrando @Model.ListaClientes.Count cliente(s).
+                    Total registrado: @Model.TotalClientes.
+                </p>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRAR / EDITAR -->
+
+    <div class="modal-fondo"
+         id="modalCliente"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tituloModal">
+
+        <div class="modal">
+
+            <div class="modal-cabecera">
+                <h2 id="tituloModal">Registrar cliente</h2>
+
+                <button type="button"
+                        class="modal-cerrar"
+                        onclick="cerrarModal()"
+                        aria-label="Cerrar">
+                    ×
+                </button>
+            </div>
+
+            <form method="post" asp-page-handler="Guardar" id="formCliente">
+
+                <input type="hidden" asp-for="Datos.Id" />
+
+                <div class="campo">
+                    <label asp-for="Datos.Nombre">
+                        Nombre <span class="obligatorio">*</span>
+                    </label>
+
+                    <input asp-for="Datos.Nombre"
+                           maxlength="150"
+                           placeholder="Ingrese el nombre del cliente"
+                           required />
+                </div>
+
+                <div class="dos-columnas">
+
+                    <div class="campo">
+                        <label asp-for="Datos.Numero">
+                            Número de WhatsApp
+                        </label>
+
+                       
+                        <div class="input-con-icono">
+                            <span class="icono-whatsapp">
+                                <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                                    <path fill="currentColor" d="M16 .8A15.1 15.1 0 0 0 3 23.6L1 31l7.6-2A15.2 15.2 0 1 0 16 .8Zm0 27.6a12.3 12.3 0 0 1-6.3-1.7l-.5-.3-4.5 1.2 1.2-4.4-.3-.5a12.5 12.5 0 1 1 10.4 5.7Zm6.9-9.4c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1a10.2 10.2 0 0 1-3-1.9 11.5 11.5 0 0 1-2.1-2.6c-.2-.4 0-.6.2-.8l.6-.7.4-.6c.1-.2 0-.5 0-.7l-1.2-2.9c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.7.1-1 .5s-1.3 1.3-1.3 3.1 1.3 3.6c.4.5 1.9 3.2 4.7 4.5 2.8 1.3 2.8.9 3.3.9.5-.1 2.2-.9 2.5-1.8.3-.9.3-1.7.2-1.8-.1-.2-.4-.3-.8-.5Z" />
+                                </svg>
+                            </span>
+                            <input asp-for="Datos.Numero"
+                                   type="tel"
+                                   maxlength="25"
+                                   placeholder="Ingrese número" />
+                        </div>
+
+                    </div>
+
+                    <div class="campo">
+                        <label asp-for="Datos.Telegram">
+                            Telegram
+                        </label>
+
+                       
+                        <div class="input-con-icono">
+                            <span class="icono-telegram">
+                                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+                                    <path fill="currentColor" d="M21.4 4.6 18.2 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1L17.7 6c.4-.4-.1-.6-.6-.3L5.7 12.9.8 11.4c-1.1-.3-1.1-1.1.2-1.6L20 2.5c.9-.4 1.7.2 1.4 2.1Z" />
+                                </svg>
+                            </span>
+                            <input asp-for="Datos.Telegram"
+                                   maxlength="100"
+                                   placeholder="Ingrese usuario de Telegram" />
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="aviso-contacto">
+                    Debes completar al menos el número de WhatsApp
+                    o el usuario de Telegram. Puedes registrar ambos.
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+                {
+                    <div class="error-contacto" role="alert">
+                        @Model.Mensaje
+                    </div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button"
+                            class="btn-cancelar"
+                            onclick="cerrarModal()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-primario">
+                        Guardar cliente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+            const modal = document.getElementById("modalCliente");
+
+            const campoId = document.getElementById("Datos_Id");
+            const campoNombre = document.getElementById("Datos_Nombre");
+            const campoNumero = document.getElementById("Datos_Numero");
+            const campoTelegram = document.getElementById("Datos_Telegram");
+
+            function abrirModal() {
+                modal.classList.add("abierto");
+                campoNombre.focus();
+            }
+
+            function cerrarModal() {
+                modal.classList.remove("abierto");
+            }
+
+            function nuevoCliente() {
+                document.getElementById("formCliente").reset();
+
+                campoId.value = "0";
+                campoNombre.value = "";
+                campoNumero.value = "";
+                campoTelegram.value = "";
+
+                document.getElementById("tituloModal").textContent =
+                    "Registrar cliente";
+
+                abrirModal();
+            }
+
+            function editarCliente(boton) {
+                campoId.value = boton.dataset.id;
+                campoNombre.value = boton.dataset.nombre || "";
+                campoNumero.value = boton.dataset.numero || "";
+                campoTelegram.value = boton.dataset.telegram || "";
+
+                document.getElementById("tituloModal").textContent =
+                    "Editar cliente";
+
+                abrirModal();
+            }
+
+            function verCliente(boton) {
+                const nombre = boton.dataset.nombre || "";
+                const numero = boton.dataset.numero || "-";
+                const telegram = boton.dataset.telegram || "-";
+
+                alert("Cliente: " + nombre +
+                    "\nWhatsApp: " + numero +
+                    "\nTelegram: " + telegram);
+            }
+
+            document.getElementById("formCliente")
+                .addEventListener("submit", function (evento) {
+
+                    const nombre = campoNombre.value.trim();
+                    const numero = campoNumero.value.trim();
+                    const telegram = campoTelegram.value.trim();
+
+                    if (!nombre) {
+                        evento.preventDefault();
+                        alert("El nombre es obligatorio.");
+                        campoNombre.focus();
+                        return;
+                    }
+
+                    if (!numero && !telegram) {
+                        evento.preventDefault();
+
+                        alert("Debe ingresar WhatsApp o Telegram.");
+                        campoNumero.focus();
+                    }
+                });
+
+            function abrirMenu() {
+                document.getElementById("sidebar")
+                    .classList.add("abierto");
+
+                document.getElementById("overlay")
+                    .classList.add("visible");
+            }
+
+            function cerrarMenu() {
+                document.getElementById("sidebar")
+                    .classList.remove("abierto");
+
+                document.getElementById("overlay")
+                    .classList.remove("visible");
+            }
+
+            function pendiente(nombre) {
+                alert("El módulo " + nombre +
+                    " se desarrollará próximamente.");
+                cerrarMenu();
+            }
+
+            document.addEventListener("keydown", function (evento) {
+                if (evento.key === "Escape") {
+                    cerrarModal();
+                    cerrarMenu();
+                }
+            });
+    </script>
+
+    @if (Model.MostrarFormulario)
+    {
+        <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    abrirModal();
+                });
+        </script>
+    }
+
+    @await Html.PartialAsync("_CampanaVencimientos")
+    @await Html.PartialAsync("_AlertaNoRenovarGlobal")
+    <script src="~/js/clientes-paginacion.js" asp-append-version="true"></script>
+</body>
+</html>

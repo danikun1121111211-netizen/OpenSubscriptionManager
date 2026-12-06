@@ -1,0 +1,69 @@
+@using Microsoft.EntityFrameworkCore
+@inject StreamingWeb.Data.ApplicationDbContext AlertaNoRenovarDb
+@{
+    // Solo alertar DESPUES del dia de vencimiento, no el mismo dia.
+    var hoyNoRenovar = DateTime.Today;
+    var pendientesNoRenovar = await AlertaNoRenovarDb.Ventas.AsNoTracking()
+        .Where(v => v.NoRenovar && v.Estado == "Activa" && v.FechaVencimiento < hoyNoRenovar)
+        .OrderBy(v => v.FechaVencimiento)
+        .ThenBy(v => v.Id)
+        .Select(v => new
+        {
+            v.Id,
+            v.CuentaStreamingId,
+            Cliente = v.Cliente.Nombre,
+            Plataforma = v.CuentaStreaming.Plataforma,
+            TipoCuenta = v.CuentaStreaming.TipoCuenta,
+            v.Perfil,
+            v.FechaVencimiento
+        })
+        .ToListAsync();
+}
+@if (pendientesNoRenovar.Count > 0)
+{
+    <link rel="stylesheet" href="~/css/alerta-no-renovar-global.css" asp-append-version="true" />
+    <div id="nrglobal-overlay" class="nrglobal-overlay" hidden>
+        <section class="nrglobal-dialog" role="dialog" aria-modal="true" aria-labelledby="nrglobal-titulo">
+            <button type="button" class="nrglobal-x" id="nrglobal-cerrar" aria-label="Cerrar aviso">×</button>
+            <div class="nrglobal-heading">
+                <div class="nrglobal-symbol">⚠</div>
+                <div>
+                    <h2 id="nrglobal-titulo">Alerta de no renovar</h2>
+                    <p>Acción pendiente después del vencimiento</p>
+                </div>
+            </div>
+            <p class="nrglobal-intro">Esta venta fue marcada como <strong>«No renovar»</strong> y ya venció. Debes retirar el acceso del cliente antes de reutilizar el cupo.</p>
+            <div class="nrglobal-detail">
+                <p><strong>Cliente:</strong> <span id="nrglobal-cliente"></span></p>
+                <p><strong>Plataforma:</strong> <span id="nrglobal-plataforma"></span></p>
+                <p><strong>Venció:</strong> <span id="nrglobal-fecha"></span></p>
+                <p id="nrglobal-perfil-fila"><strong>Perfil:</strong> <span id="nrglobal-perfil"></span></p>
+            </div>
+            <div class="nrglobal-warning">
+                <strong>⚠ Acción que debes realizar</strong>
+                <p id="nrglobal-accion"></p>
+            </div>
+            <p class="nrglobal-note">Este recordatorio no cambia la contraseña ni elimina el perfil automáticamente.</p>
+            <div class="nrglobal-buttons">
+                <button type="button" id="nrglobal-entendido" class="nrglobal-btn nrglobal-primary">✓ Entendido</button>
+                <a href="/CuentasStreaming" class="nrglobal-btn nrglobal-secondary">Ir a la cuenta</a>
+                <a href="/HistorialVentas" class="nrglobal-btn nrglobal-secondary">Ver registro</a>
+            </div>
+            <small class="nrglobal-foot">Recordatorio <span id="nrglobal-numero"></span>. «Entendido» oculta este aviso en este navegador, no confirma que se haya retirado el acceso.</small>
+        </section>
+    </div>
+    <div id="nrglobal-data" hidden>
+        @foreach (var venta in pendientesNoRenovar)
+        {
+            <span class="nrglobal-sale"
+                  data-id="@venta.Id"
+                  data-cliente="@venta.Cliente"
+                  data-plataforma="@venta.Plataforma"
+                  data-cuenta="@venta.CuentaStreamingId"
+                  data-tipo="@venta.TipoCuenta"
+                  data-perfil="@venta.Perfil"
+                  data-fecha="@venta.FechaVencimiento.ToString("dd/MM/yyyy")"></span>
+        }
+    </div>
+    <script src="~/js/alerta-no-renovar-global.js" asp-append-version="true" defer></script>
+}

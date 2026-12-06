@@ -1,0 +1,243 @@
+@page
+
+
+@model StreamingWeb.Pages.PanelModel
+@using Microsoft.EntityFrameworkCore
+@inject StreamingWeb.Data.ApplicationDbContext AlertDb
+@{
+    Layout = null;
+    var hoyAlertas = DateTime.Today;
+    var mananaAlertas = hoyAlertas.AddDays(1);
+    var alertasHoy = await AlertDb.Ventas.AsNoTracking()
+        .Where(v => v.Estado == "Activa" && v.FechaVencimiento >= hoyAlertas && v.FechaVencimiento < mananaAlertas)
+        .OrderBy(v => v.Cliente.Nombre)
+        .Select(v => new {
+            v.Id,
+            Cliente = v.Cliente.Nombre,
+            Plataforma = v.CuentaStreaming.Plataforma,
+            v.Perfil,
+            v.CuentaStreaming.TipoCuenta
+        }).ToListAsync();
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Dashboard - Streaming Control</title>
+
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/alertas-hoy.css" asp-append-version="true" />
+
+    <style>
+            .notificaciones {
+                border: 1px solid #24466c;
+                border-radius: 50%;
+                background: #102747;
+                color: #dcecff;
+                width: 39px;
+                height: 39px;
+                cursor: pointer;
+                font-size: 19px;
+            }
+
+            .top-right {
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+
+            .btn-salir:hover {
+                background: #54213b;
+            }
+
+            .menu button {
+                cursor: pointer;
+            }
+
+            .filtro-mes {
+                font-size: 13px;
+                color: #9cb3d4;
+            }
+
+            .demo {
+                margin-top: 20px;
+            }
+        /* El dashboard ocupa únicamente el panel derecho, sin mover la barra superior. */
+        #dashboardContenido { width: 100%; max-width: none; margin: 0; padding: 22px 24px 32px; }
+        #dashboardContenido .dg-root { width: 100%; max-width: none; margin: 0; }
+        @@media (max-width: 760px) { #dashboardContenido { padding: 18px 13px 28px; } }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- MENU LATERAL -->
+
+        <div class="overlay" id="overlay"
+             onclick="cerrarMenu()"></div>
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <div class="play">▶</div>
+
+                <span>
+                    Streaming <strong>Control</strong>
+                </span>
+            </div>
+
+            <nav class="menu" aria-label="Menú principal">
+                <a asp-page="/Panel" class="activo"><span class="icono">⌂</span> Inicio</a>
+                <a asp-page="/Clientes"><span class="icono">♧</span> Clientes</a>
+                <a asp-page="/CuentasStreaming"><span class="icono">▣</span> Cuentas Streaming</a>
+                <a asp-page="/HistorialVentas"><span class="icono">▤</span> Registro de ventas</a>
+                <a asp-page="/Reportes"><span class="icono">▥</span> Reportes</a>
+                <div class="menu-separador"></div>
+                <button type="button" onclick="moduloPendiente('Usuarios')"><span class="icono">♙</span> Usuarios</button>
+            </nav>
+
+            <div class="cerrar-contenedor">
+                <form method="post"
+                      asp-page-handler="Salir">
+
+                    <button type="submit"
+                            class="btn-salir">
+                        ↪ Cerrar sesión
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <div class="principal">
+
+            <!-- BARRA SUPERIOR -->
+
+            <header class="topbar">
+
+                <div class="top-left">
+
+                    <button type="button"
+                            class="hamburguesa"
+                            onclick="abrirMenu()"
+                            aria-label="Abrir menú">
+                        ☰
+                    </button>
+
+                    <span class="top-titulo">
+                        ▶ Streaming Control
+                    </span>
+
+                </div>
+
+                <div class="top-right">
+
+                    <div class="buscar">
+                        <span>⌕</span>
+
+                        <input type="search"
+                               placeholder="Buscar..."
+                               aria-label="Buscar"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();moduloPendiente('Búsqueda');}" />
+                    </div>
+
+                    <div class="ah-anchor" id="ahAnchor">
+                        <button type="button" class="ah-bell" id="ahBell"
+                                aria-label="Alertas: @alertasHoy.Count ventas vencen hoy"
+                                aria-expanded="false" aria-controls="ahPopover"
+                                title="Alertas de vencimiento">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                            @if (alertasHoy.Count > 0) { <span class="ah-count">@alertasHoy.Count</span> }
+                        </button>
+                        <section class="ah-popover" id="ahPopover" hidden aria-label="Ventas que vencen hoy">
+                            <header class="ah-heading">
+                                <span class="ah-alarm" aria-hidden="true">⏰</span>
+                                <span><strong>Alertas de vencimiento</strong><small>Ventas de clientes que vencen hoy</small></span>
+                                <button type="button" class="ah-close" id="ahClose" aria-label="Cerrar alertas">×</button>
+                            </header>
+                            <div class="ah-list">
+                                @if (alertasHoy.Count == 0) {
+                                    <div class="ah-empty">✓ No hay ventas que venzan hoy.</div>
+                                } else {
+                                    @foreach (var aviso in alertasHoy) {
+                                        <div class="ah-item">
+                                            <span class="ah-platform" title="@aviso.Plataforma">@(aviso.Plataforma.Length > 0 ? aviso.Plataforma.Substring(0, 1) : "S")</span>
+                                            <div class="ah-info"><strong>@aviso.Plataforma</strong><span>@aviso.Cliente</span><small>@(aviso.TipoCuenta == "Cuenta completa" ? "Cuenta completa" : "Perfil: " + (string.IsNullOrWhiteSpace(aviso.Perfil) ? "Sin nombre" : aviso.Perfil))</small></div>
+                                            <span class="ah-today">Vence hoy</span>
+                                            <a class="ah-view" href="/HistorialVentas?ventaId=@aviso.Id">Ver venta</a>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            <footer class="ah-footer"><span>@alertasHoy.Count venta(s) que vencen hoy</span><a href="/HistorialVentas">Ver registro de ventas</a></footer>
+                        </section>
+                    </div>
+
+                    <div class="usuario">
+                        <div class="avatar">A</div>
+
+                        <div>
+                            <strong>@User.Identity?.Name</strong>
+                            <small>Administrador</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <main class="contenido" id="dashboardContenido">
+                @await Html.PartialAsync("_DashboardGanancias")
+            </main>
+
+        </div>
+    </div>
+
+    <script>
+            function abrirMenu() {
+                document.getElementById("sidebar")
+                    .classList.add("abierto");
+
+                document.getElementById("overlay")
+                    .classList.add("visible");
+            }
+
+            function cerrarMenu() {
+                document.getElementById("sidebar")
+                    .classList.remove("abierto");
+
+                document.getElementById("overlay")
+                    .classList.remove("visible");
+            }
+
+            (function() {
+                const anchor=document.getElementById('ahAnchor');
+                const bell=document.getElementById('ahBell');
+                const pop=document.getElementById('ahPopover');
+                const close=document.getElementById('ahClose');
+                if(!anchor||!bell||!pop) return;
+                function setOpen(open) {pop.hidden=!open;bell.setAttribute('aria-expanded',String(open));}
+                bell.addEventListener('click',()=>setOpen(pop.hidden));
+                close.addEventListener('click',()=>setOpen(false));
+                document.addEventListener('click',event=>{if(!anchor.contains(event.target))setOpen(false);});
+                document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
+            })();
+            function moduloPendiente(nombre) {
+                alert("El módulo " + nombre +
+                    " será desarrollado próximamente.");
+
+                cerrarMenu();
+            }
+    </script>
+
+</body>
+</html>
+

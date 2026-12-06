@@ -1,0 +1,1056 @@
+@page
+@model StreamingWeb.Pages.HistorialVentasModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Registro de ventas";
+}
+<link rel="stylesheet" href="~/css/historial-ventas.css" asp-append-version="true" />
+<div class="hv-shell">
+<aside class="hv-sidebar" aria-label="Menú de Streaming Control">
+  <div class="hv-brand"><span class="hv-brand-icon">▶</span><span>Streaming<strong>Control</strong></span></div>
+  <nav>
+    <a href="/Panel">⌂ <span>Inicio</span></a>
+    <a href="/Clientes">♧ <span>Clientes</span></a>
+    <a href="/CuentasStreaming">▣ <span>Cuentas Streaming</span></a>
+    <a class="hv-selected" href="/HistorialVentas">▤ <span>Registro de ventas</span></a>
+            <a href="/Reportes" class="hv-nav-link">
+                <span>▥</span>
+                <span>Reportes</span>
+            </a>
+    <hr class="hv-nav-separator" />
+    <span class="hv-nav-pending">♙ <span>Usuarios</span> <small>Próximamente</small></span>
+  </nav>
+  <div class="hv-logout"><form method="post" asp-page="/Panel" asp-page-handler="Salir"><button type="submit">↪ Cerrar sesión</button></form></div>
+</aside>
+<div class="hv-main">
+<div class="hv-topbar"><span>Inicio &nbsp; › &nbsp; <b>Registro de ventas</b></span><span class="hv-online">● Administrador</span></div>
+<section class="hv-root">
+    <header class="hv-head">
+        <div class="hv-head-title"><span class="hv-head-icon">▣</span><div><h1>Registro de ventas</h1><p>Consulta tus ventas, vencimientos, renovaciones y devoluciones.</p></div></div>
+        <button type="button" id="hvAbrirRegistro" class="hv-primary" aria-haspopup="dialog">＋ Registrar venta</button>
+    </header>
+    <div class="hv-kpis">
+        <article><i class="hv-kpi-icon turquoise">▱</i><div><span>Ventas registradas</span><strong>@Model.Total</strong><small>Historial completo</small></div></article>
+        <article><i class="hv-kpi-icon green">♧</i><div><span>Ventas activas</span><strong class="hv-green">@Model.Activas</strong><small>Actualmente vigentes</small></div></article>
+        <article><i class="hv-kpi-icon orange">◷</i><div><span>Vencidas</span><strong class="hv-orange">@Model.Vencidas</strong><small>Requieren revisión</small></div></article>
+        <article><i class="hv-kpi-icon pink">⏸</i><div><span>No renovar</span><strong class="hv-pink">@Model.NoRenovables</strong><small>Finalizan al vencer</small></div></article>
+    </div>
+    @if (TempData["HvOk"] is string ok) { <div class="hv-flash hv-flash-ok">@ok</div> }
+    @if (TempData["HvError"] is string err) { <div class="hv-flash hv-flash-error">@err</div> }
+    @if (Model.CobrosVencidos.Count > 0)
+    {
+      <section class="sc-alerta-cobros sc-alerta-compacta" aria-label="Avisos de cobro pendientes">
+        <div class="sc-alerta-cabecera">
+          <strong>🗓️ @Model.CobrosVencidos.Count cobro(s) pendiente(s) hoy o atrasado(s)</strong>
+          <button type="button" class="sc-ver-detalles" id="scVerDetallesCobros"
+                  aria-expanded="false" aria-controls="scListaCobros">◉ Ver detalle</button>
+
+
+        </div>
+        <div class="sc-alerta-lista" id="scListaCobros" hidden>
+          @foreach (var pendiente in Model.CobrosVencidos)
+          {
+            <div class="sc-alerta-fila">
+              <span><b>@pendiente.Cliente</b> — @pendiente.Plataforma · Prometió pagar @pendiente.Fecha.ToString("dd/MM/yyyy")</span>
+              <button type="button" class="sc-editar-btn" data-id="@pendiente.Id">Abrir recordatorio</button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+    else if (Model.CobrosPendientes > 0)
+    {
+      <div class="sc-proximos">📅 @Model.CobrosPendientes cobro(s) pendiente(s) programados para próximas fechas.</div>
+    }
+    <form method="get" class="hv-filters">
+        <div class="hv-search"><label for="buscar">⌕ Buscar venta</label><input id="buscar" name="buscar" value="@Model.Busqueda" maxlength="100" placeholder="Cliente, correo, plataforma, perfil o teléfono..." /></div>
+        <div class="hv-platform-filter"><label for="plataforma">Plataforma</label>
+            <select id="plataforma" name="plataforma" aria-label="Filtrar por plataforma">
+                <option value="">Todas las plataformas</option>
+                @foreach (var nombre in Model.PlataformasFiltro)
+                {
+                    <option value="@nombre" selected="@(Model.PlataformaFiltro == nombre)">@nombre</option>
+                }
+            </select>
+        </div>
+        <div><label for="estado">Estado</label><select id="estado" name="estado">
+            @foreach (var filtro in new[] { "Todas", "Activas", "Vencen hoy", "Vencidas", "Vencen hoy y vencidas", "Canceladas", "No renovar" }) { <option value="@filtro" selected="@(Model.Filtro == filtro)">@filtro</option> }
+        </select></div>
+        <button class="hv-primary" type="submit">⌕ Buscar</button><a class="hv-clear" asp-page="/HistorialVentas">Limpiar</a>
+    </form>
+    <div class="hv-table-wrap">
+        <div class="hv-table-scroll">
+        <table class="hv-table"><thead><tr>
+            <th>Plataforma</th><th>Cliente</th><th>Perfil</th><th>PIN</th><th>Correo</th><th>Precio</th><th>Inicio</th><th>Vence</th><th>Días</th><th>Próximo pago</th><th>Nota / recordatorio</th><th>Contacto</th><th>Detalle</th><th>Clave</th><th>Renovar</th><th>No renovar</th>
+        </tr></thead><tbody>
+        @foreach (var v in Model.Ventas)
+        {
+            var signo = v.Moneda == "USD" ? "US$" : "S/";
+            var telefono = new string(v.Numero.Where(char.IsDigit).ToArray());
+            if (telefono.Length == 9) telefono = "51" + telefono;
+            bool wa = telefono.Length >= 9 && telefono.Length <= 15;
+            var tg = v.Telegram.Trim().TrimStart('@');
+            bool telegram = tg.Length >= 5 && tg.Length <= 32 && tg.All(c => char.IsLetterOrDigit(c) || c == '_');
+            <tr>
+                <td><div class="hv-platform"><span class="hv-logo">@if (Model.LogoDe(v.Plataforma) != "") { <img src="@Model.LogoDe(v.Plataforma)" alt="" onerror="this.style.display='none'" /> }<span>@(v.Plataforma.Length > 0 ? v.Plataforma[..1] : "S")</span></span><div><strong>@v.Plataforma</strong><small>@v.Plan</small></div></div></td>
+                <td><strong>@v.Cliente</strong></td>
+                <td>@(string.IsNullOrWhiteSpace(v.Perfil) ? "Cuenta completa" : v.Perfil)</td>
+                <td><span class="hv-pin">@(string.IsNullOrWhiteSpace(v.Pin) ? "—" : "••••")</span></td>
+                <td><span class="hv-email" title="@v.Correo">@v.Correo</span></td>
+                <td><strong>@signo @v.Precio.ToString("N2")</strong></td>
+                <td>@v.FechaInicio.ToString("dd/MM/yyyy")</td><td>@v.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                <td><span class="hv-days @(v.EstadoVisual == "Vencida" ? "hv-expired" : (v.EstadoVisual == "Vence hoy" || v.DiasRestantes <= 3) ? "hv-soon" : "hv-safe")">@(v.EstadoVisual == "Vence hoy" ? "Vence hoy" : v.EstadoVisual == "Vencida" ? "Vencido" : $"{v.DiasRestantes} días")</span></td>
+                <td class="sc-columna sc-columna-fecha">
+                    @if (Model.Seguimientos.TryGetValue(v.Id, out var segFecha) && segFecha.Estado == "Pendiente")
+                    {
+                        <button type="button" class="sc-fecha-boton sc-editar-btn" data-id="@v.Id"
+                                title="Editar fecha del próximo pago">
+                            <span class="sc-fecha @(segFecha.Estado == "Pendiente" && segFecha.FechaPrometida.Date <= DateTime.Today ? "sc-urgente" : "")">▦ @segFecha.FechaPrometida.ToString("ddd dd/MM", new System.Globalization.CultureInfo("es-PE"))</span>
+                        </button>
+                    }
+                    else if (Model.Seguimientos.ContainsKey(v.Id))
+                    {
+                        <span class="hv-muted" title="Cobro registrado; el historial se conserva">—</span>
+                    }
+                    else
+                    {
+                        <button type="button" class="sc-anadir sc-editar-btn" data-id="@v.Id">＋ Recordatorio</button>
+                    }
+                </td>
+                <td class="sc-columna sc-columna-nota">
+                    @if (Model.Seguimientos.TryGetValue(v.Id, out var segNota) && segNota.Estado == "Pendiente")
+                    {
+                        <button type="button" class="sc-comentario-boton sc-editar-btn" data-id="@v.Id"
+                                title="@segNota.Nota">
+                            <span>● @(segNota.Estado == "Cobrado" ? "✓ Cobrado" : string.IsNullOrWhiteSpace(segNota.Nota) ? "Agregar comentario" : segNota.Nota)</span>
+                        </button>
+                    }
+                    else if (Model.Seguimientos.ContainsKey(v.Id))
+                    {
+                        <span class="hv-muted" title="Cobro registrado; el historial se conserva">—</span>
+                    }
+                    else
+                    {
+                        <button type="button" class="sc-comentario-vacio sc-editar-btn" data-id="@v.Id" title="Agregar comentario">＋ Nota</button>
+                    }
+                </td>
+                <td><div class="hv-contacts">@if (wa) { <a href="https://wa.me/@telefono" title="WhatsApp" target="_blank" rel="noopener noreferrer" class="hv-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.8a8 8 0 0 1-11.8 7L3 20l1.3-5.1A8 8 0 1 1 20 11.8ZM9 8c-.3-.7-.6-.7-.9-.7h-.7c-.3 0-.7.1-.9.5-.3.4-1.1 1.2-1.1 2.9s1.1 3.4 1.3 3.6c.2.2 2.1 3.4 5.1 4.6 2.5.9 3 .7 3.6.6.6-.1 1.8-.7 2.1-1.5.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4l-2-.9c-.3-.1-.5-.2-.7.2s-.8.9-.9 1.1c-.2.2-.4.2-.8 0s-1.4-.5-2.6-1.7c-1-1-1.6-2.1-1.8-2.5-.2-.3 0-.5.2-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6L9 8Z" fill="currentColor"/></svg><span>WhatsApp</span></a> } @if (telegram) { <a href="https://t.me/@tg" title="Telegram" target="_blank" rel="noopener noreferrer" class="hv-tg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m21.5 3-19 7.4c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.2-7c.5-.4 1-.2.6.2l-9.1 8.2-.3 4.9c.4 0 .6-.2.9-.4l2.3-2.3 4.8 3.6c.9.5 1.5.3 1.7-.9l3.3-15.4c.3-1.4-.5-2-1.1-1.4Z"/></svg><span>Telegram</span></a> } @if (!wa && !telegram) { <span>—</span> }</div></td>
+                <td class="hv-acciones-cell">
+                    <div class="hv-acciones">
+                        <button type="button" class="hv-outlined hv-detail-button btn-detalle" data-id="@v.Id">◉ Detalle</button>
+                        <form method="post" asp-page-handler="Eliminar" class="hv-inline-form hv-eliminar-form"
+                              onsubmit="var codigo=prompt('Eliminar esta venta y TODOS sus cobros y recordatorios es irreversible.\nEscribe ELIMINAR para confirmar:');if(codigo!=='ELIMINAR')return false;this.querySelector('[name=confirmacion]').value=codigo;return true;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@v.Id" />
+                            <input type="hidden" name="confirmacion" value="" />
+                            <input type="hidden" name="buscar" value="@Model.Busqueda" />
+                            <input type="hidden" name="estado" value="@Model.Filtro" />
+                            <input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+                            <button type="submit" class="btn-eliminar" title="Eliminar definitivamente" aria-label="Eliminar venta de @v.Cliente">
+                                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v7m4-7v7"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+                <td class="hv-key-cell">
+                    <button type="button" class="hv-ver-clave hv-key-icon" data-cuenta-id="@v.CuentaStreamingId"
+                            data-cuenta-nombre="@v.Plataforma" data-cuenta-correo="@v.Correo"
+                            title="Ver clave de @v.Plataforma" aria-label="Ver clave de @v.Plataforma">
+                        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12 20 3l1 1-2 2 1.5 1.5L18 10l-1.5-1.5L13 12"/></svg>
+                    </button>
+                </td>
+                <td><button type="button" class="hv-renew hv-renew-button" data-id="@v.Id" disabled="@(v.Estado != "Activa")">↻ Renovar</button></td>
+                <td>
+                    @if (v.Estado == "Activa") {
+                        <form method="post" asp-page-handler="NoRenovar" class="hv-inline-form" onsubmit="return confirm(this.dataset.pregunta)">
+                            <input type="hidden" name="id" value="@v.Id" /><input type="hidden" name="valor" value="@(!v.NoRenovar ? "true" : "false")" />
+                            <input type="hidden" name="buscar" value="@Model.Busqueda" /><input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+                            <button type="submit" class="@(v.NoRenovar ? "hv-resume" : "hv-stop")">@(v.NoRenovar ? "✓ Habilitar" : "⏸ No renovar")</button>
+                        </form>
+                    } else { <span class="hv-muted">—</span> }
+                </td>
+
+            </tr>
+        }
+        </tbody></table>
+        @if (Model.Ventas.Count == 0) { <div class="hv-empty">No se encontraron ventas con los filtros seleccionados.</div> }
+        </div>
+        <div class="hv-footer hv-footer-paginado">
+            <span id="hvConteoVentas" aria-live="polite">Mostrando @Model.Ventas.Count ventas · Busca por cliente, correo, plataforma o perfil.</span>
+            <nav class="hv-paginas" id="hvPaginacion" aria-label="Páginas de registro de ventas" hidden></nav>
+        </div>
+    </div>
+    <script>
+    // Paginación visual: no cambia ventas, filtros, recordatorios ni datos del servidor.
+    (function () {
+        const filas = Array.from(document.querySelectorAll('.hv-table tbody tr'));
+        const paginacion = document.getElementById('hvPaginacion');
+        const conteo = document.getElementById('hvConteoVentas');
+        if (!paginacion || !conteo) return;
+
+        const porPagina = 10;
+        const total = filas.length;
+        const paginas = Math.ceil(total / porPagina);
+        let paginaActual = 1;
+
+        function boton(texto, destino, activo, deshabilitado, etiqueta) {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'hv-numero-pagina' + (activo ? ' actual' : '');
+            el.textContent = texto;
+            el.disabled = deshabilitado;
+            el.setAttribute('aria-label', etiqueta);
+            if (activo) el.setAttribute('aria-current', 'page');
+            el.addEventListener('click', function () { mostrarPagina(destino); });
+            paginacion.appendChild(el);
+        }
+
+        function mostrarPagina(numero) {
+            paginaActual = Math.max(1, Math.min(numero, paginas || 1));
+            const inicio = (paginaActual - 1) * porPagina;
+            const fin = Math.min(inicio + porPagina, total);
+            filas.forEach(function (fila, indice) {
+                fila.style.display = indice >= inicio && indice < fin ? '' : 'none';
+            });
+            conteo.textContent = total === 0
+                ? 'No se encontraron ventas con los filtros seleccionados.'
+                : 'Mostrando ' + (inicio + 1) + '–' + fin + ' de ' + total + ' ventas · Busca por cliente, correo, plataforma o perfil.';
+            paginacion.replaceChildren();
+            paginacion.hidden = paginas <= 1;
+            if (paginas <= 1) return;
+            boton('‹', paginaActual - 1, false, paginaActual === 1, 'Página anterior');
+            // Muestra hasta 7 números, conservando el estilo de Cuentas Streaming.
+            const primero = Math.max(1, Math.min(paginaActual - 3, paginas - 6));
+            const ultimo = Math.min(paginas, primero + 6);
+            for (let p = primero; p <= ultimo; p++) {
+                boton(String(p), p, p === paginaActual, false, 'Página ' + p);
+            }
+            boton('›', paginaActual + 1, false, paginaActual === paginas, 'Página siguiente');
+        }
+        mostrarPagina(1);
+    })();
+    </script>
+    <p class="hv-footnote">No renovar no cancela ni libera el perfil antes de su vencimiento. El PIN se oculta en la tabla. Las devoluciones estimadas no representan pagos realizados.</p>
+</section>
+</div></div>
+<div class="sc-overlay" id="scOverlay" hidden>
+  <section class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+    <header><div><h2 id="scTitle">📅 Recordatorio de cobro</h2><p id="scCliente"></p></div><button id="scCerrar" type="button" aria-label="Cerrar">×</button></header>
+    <form method="post" asp-page-handler="Seguimiento" class="sc-formulario">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="id" id="scVentaId" />
+      <input type="hidden" name="buscar" value="@Model.Busqueda" />
+      <input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+      <label for="scFecha">Fecha prometida de pago</label>
+      <input type="date" name="fechaPrometida" id="scFecha" required />
+      <label for="scNota">Comentario del cliente</label>
+      <textarea id="scNota" name="nota" maxlength="500" rows="4" required placeholder="Ejemplo: Confirmó que renovará y pagará el sábado."></textarea>
+      <p class="sc-aclaracion">Guardar la promesa NO renueva la venta ni registra dinero recibido.</p>
+      <div class="sc-acciones"><button type="button" id="scCancelar">Cancelar</button><button type="submit" class="sc-guardar">Guardar recordatorio</button></div>
+    </form>
+    <form method="post" asp-page-handler="MarcarCobrado" id="scCobradoForm" class="sc-cobrado" hidden>
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="id" id="scCobradoId" />
+      <input type="hidden" name="buscar" value="@Model.Busqueda" />
+      <input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+      <button type="button" id="scElegirCobro">✓ Marcar como cobrado</button>
+    </form>
+    <div class="sc-decision" id="scDecision" hidden>
+      <h3>¿Deseas renovar también esta venta?</h3>
+      <p>Elige qué hacer con el pago que acabas de recibir.</p>
+      <div class="sc-decision-opciones">
+        <button type="button" id="scSoloCobro">Solo marcar como cobrado</button>
+        <button type="button" class="sc-renovar-pregunta" id="scMostrarRenovacion">Cobrar y renovar</button>
+      </div>
+      <p id="scAvisoVencida" class="sc-aclaracion" hidden>Esta venta ya venció o está inactiva. Para no duplicar un perfil, solo puedes marcar el cobro y después registrar una venta nueva.</p>
+      <form method="post" asp-page-handler="CobrarYRenovar" id="scFormRenovarCobrado" hidden>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" id="scRenovarCobradoId" />
+        <input type="hidden" name="buscar" value="@Model.Busqueda" />
+        <input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+        <label for="scRenovarDias">Días adicionales</label>
+        <input id="scRenovarDias" name="dias" type="number" min="1" max="365" value="30" required />
+        <label for="scRenovarImporte">Importe recibido por la renovación (<span id="scRenovarMoneda">PEN</span>)</label>
+        <input id="scRenovarImporte" name="importe" type="number" min="0.01" step="0.01" required />
+        <small>Sumará días al vencimiento vigente y el importe al precio acumulado. No crea otra venta.</small>
+        <button type="submit" class="sc-confirmar-renovacion">Confirmar cobro y renovación</button>
+      </form>
+      <button type="button" class="sc-volver-cobro" id="scVolverCobro">Volver</button>
+    </div>
+  </section>
+</div>
+<link rel="stylesheet" href="~/css/seguimiento-cobros.css" asp-append-version="true" />
+<script>
+(function () {
+  const verDetallesCobros = document.getElementById('scVerDetallesCobros');
+  const listaCobros = document.getElementById('scListaCobros');
+  if (verDetallesCobros && listaCobros) {
+    verDetallesCobros.addEventListener('click', () => {
+      listaCobros.hidden = !listaCobros.hidden;
+      verDetallesCobros.setAttribute('aria-expanded', String(!listaCobros.hidden));
+      verDetallesCobros.textContent = listaCobros.hidden ? '◉ Ver detalle' : '× Ocultar detalle';
+    });
+  }
+  const seguimiento = @Html.Raw(JsonSerializer.Serialize(Model.Seguimientos, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+  const ventasSeguimiento = @Html.Raw(JsonSerializer.Serialize(Model.Ventas.Select(v => new {v.Id, v.Cliente, v.Plataforma, v.Moneda, v.Estado, v.FechaVencimiento})));
+  const overlay = document.getElementById('scOverlay');
+  const modal = document.getElementById('scTitle');
+  const decision = document.getElementById('scDecision');
+  const formRenovarCobrado = document.getElementById('scFormRenovarCobrado');
+  const cobradoForm = document.getElementById('scCobradoForm');
+  let puedeRenovar = false;
+  function cerrar(){overlay.hidden=true; decision.hidden=true; formRenovarCobrado.hidden=true;}
+  document.querySelectorAll('.sc-editar-btn').forEach(btn=>btn.addEventListener('click',()=>{
+     const id = Number(btn.dataset.id);
+     const v = ventasSeguimiento.find(x=>x.id===id || x.Id===id);
+     const s = seguimiento[id] || seguimiento[String(id)];
+     document.getElementById('scVentaId').value=id;
+     document.getElementById('scCobradoId').value=id;
+     document.getElementById('scCliente').textContent=v ? ((v.cliente||v.Cliente)+' · '+(v.plataforma||v.Plataforma)) : 'Venta #' + id;
+     document.getElementById('scFecha').value=s ? (s.fechaPrometida||'').substring(0,10) : '';
+     document.getElementById('scNota').value=s ? (s.nota||'') : '';
+     cobradoForm.hidden=!s || s.estado!=='Pendiente';
+     decision.hidden=true;
+     formRenovarCobrado.hidden=true;
+     document.getElementById('scRenovarCobradoId').value=id;
+     document.getElementById('scRenovarMoneda').textContent=v && v.moneda==='USD' ? 'USD' : 'PEN';
+     document.getElementById('scRenovarImporte').value='';
+     const hoy = new Date();
+     const hoyLocal = hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+     puedeRenovar=!!v && v.estado==='Activa' && ((v.fechaVencimiento||'').substring(0,10)>=hoyLocal || (s && s.estado==='Pendiente' && s.reservarPerfil && (s.fechaPrometida||'').substring(0,10)>=hoyLocal));
+     document.getElementById('scMostrarRenovacion').disabled=!puedeRenovar;
+     document.getElementById('scAvisoVencida').hidden=puedeRenovar;
+     overlay.hidden=false;
+  }));
+  document.getElementById('scElegirCobro').onclick=()=>{cobradoForm.hidden=true; decision.hidden=false;};
+  document.getElementById('scSoloCobro').onclick=()=>{
+    if (confirm('¿Confirmas que recibiste el pago? La fecha de vencimiento no cambiará.')) cobradoForm.submit();
+  };
+  document.getElementById('scMostrarRenovacion').onclick=()=>{if(puedeRenovar) formRenovarCobrado.hidden=false;};
+  document.getElementById('scVolverCobro').onclick=()=>{decision.hidden=true;formRenovarCobrado.hidden=true;cobradoForm.hidden=false;};
+  formRenovarCobrado.addEventListener('submit',e=>{
+    if (!puedeRenovar || !confirm('¿Confirmas que recibiste este importe y deseas ampliar la venta?')) e.preventDefault();
+  });
+  document.getElementById('scCerrar').onclick=cerrar;
+  document.getElementById('scCancelar').onclick=cerrar;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)cerrar();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)cerrar();});
+})();
+</script>
+<div id="hvOverlay" class="hv-overlay" hidden>
+    <section class="hv-drawer" role="dialog" aria-modal="true" aria-labelledby="hvDrawerTitle">
+        <header><h2 id="hvDrawerTitle">Detalle de venta</h2><button type="button" class="hv-close" data-hv-close aria-label="Cerrar">×</button></header>
+        <div class="hv-drawer-content">
+            <div class="hv-account"><div class="hv-account-icon" id="hvDetailLogo">S</div><div><strong id="hvDetailPlatform"></strong><small id="hvDetailPlan"></small></div><span class="hv-status" id="hvDetailStatus"></span></div>
+            <div id="hvDetailRows" class="hv-details"></div>
+            <div class="hv-detail-feature-grid">
+              <section class="hv-detail-feature hv-detail-refund">
+                <span class="hv-feature-icon">↩</span>
+                <div class="hv-feature-main"><span>Devolución</span><strong id="hvDetailRefund"></strong></div>
+                <small>Importe efectivamente registrado en la venta.</small>
+              </section>
+              <section class="hv-detail-feature hv-detail-days">
+                <span class="hv-feature-icon">◷</span>
+                <div class="hv-feature-main"><span>Días restantes</span><strong id="hvDetailDaysLeft"></strong></div>
+                <small>Tiempo restante hasta la fecha de vencimiento.</small>
+              </section>
+            </div>
+            <div class="hv-detail-current-status">
+              <span class="hv-current-status-icon">⏻</span><span>Estado</span>
+              <div><strong id="hvDetailBottomStatus"></strong><small id="hvDetailBottomDescription"></small></div>
+            </div>
+            <div class="hv-detail-actions hv-detail-actions-v4">
+              <button type="button" class="hv-edit-pending hv-edit-open">✎ Editar venta</button>
+            </div>
+        </div>
+    </section>
+</div>
+<div id="hvEditOverlay" class="hv-overlay hv-edit-overlay" hidden>
+  <section class="hv-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="hvEditTitle">
+    <header class="hv-edit-head"><div class="hv-edit-heading"><span class="hv-edit-emblem">✎</span><div><h2 id="hvEditTitle">Editar venta</h2><p>Actualiza la información de la venta seleccionada</p></div></div><button type="button" class="hv-close" data-hv-close aria-label="Cerrar">×</button></header>
+    <form method="post" asp-page-handler="Editar" id="hvEditForm" class="hv-edit-body">
+      @Html.AntiForgeryToken()
+      <input type="hidden" id="hvEditId" name="id" />
+      <input type="hidden" name="buscar" value="@Model.Busqueda" />
+      <input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+      <input type="hidden" id="hvEditCuenta" name="cuentaStreamingId" />
+      <input type="hidden" id="hvEditMoneda" name="moneda" value="PEN" />
+      <div class="hv-edit-error" id="hvEditError" hidden></div>
+      <div class="hv-edit-three hv-edit-top">
+        <label class="hv-edit-field">♙ Cliente *<select id="hvEditCliente" name="clienteId" required>
+          @foreach(var cliente in Model.ClientesEditar) { <option value="@cliente.Id">@cliente.Nombre</option> }
+        </select></label>
+        <div class="hv-edit-field"><label>▣ Cuenta streaming *</label><button type="button" class="hv-edit-account-pick" id="hvEditPick"><span id="hvEditAccountText">Seleccionar cuenta</span><span>⌄</span></button></div>
+        <div class="hv-edit-field"><label>◇ Plataforma</label><div class="hv-edit-platform"><img id="hvEditLogo" alt="" hidden/><span id="hvEditPlatformText">Seleccione una cuenta</span></div></div>
+        <div class="hv-edit-contact"><div id="hvEditPhone">Sin número registrado</div><div id="hvEditTelegram">Sin Telegram registrado</div><div class="hv-edit-contact-buttons"><a id="hvEditWaLink" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.4C8.5 2.4 2.4 8.4 2.4 15.9c0 2.4.6 4.6 1.8 6.7L2 30l7.6-2c2 .9 4.1 1.4 6.4 1.4 7.5 0 13.6-6.1 13.6-13.6S23.5 2.4 16 2.4Zm0 24.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4.5 1.2 1.2-4.4-.3-.5a10.8 10.8 0 1 1 9.6 5.4Zm6-8.1c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.3-.7.1a8.8 8.8 0 0 1-2.6-1.6 9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.6-.7c.2-.2.2-.4.3-.6s0-.4-.1-.6l-.9-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.5a13 13 0 0 0 5 4.4c3 1.3 3 1 3.5.9.6 0 1.8-.7 2.1-1.4s.3-1.3.2-1.4-.3-.2-.6-.4Z"/></svg><span>WhatsApp</span></a><a id="hvEditTgLink" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.2 2.2 10.7c-.9.4-.9 1.1 0 1.4l4.9 1.5 1.9 6.1c.2.7.4.9.8.9.4 0 .6-.2 1-.6l2.7-2.6 5.6 4.1c1 .6 1.7.3 1.9-.9L24 4.7c.3-1.4-.5-2-2.5-1.5ZM8 13.2l10.7-6.8c.5-.3 1-.1.6.3l-8.8 8.1-.3 3.7L8 13.2Z"/></svg><span>Telegram</span></a></div></div>
+        <div class="hv-edit-side">
+          <div class="hv-edit-three"><div class="hv-edit-field"><label for="hvEditTipo">♙ Tipo de cuenta</label><select id="hvEditTipo"><option value="Perfil">Perfil</option><option value="Cuenta completa">Cuenta completa</option></select></div>
+          <div class="hv-edit-field"><label for="hvEditPerfil">♙ Perfil</label><input id="hvEditPerfil" name="perfil" maxlength="100" placeholder="Nombre del perfil" /></div>
+          <div class="hv-edit-field"><label for="hvEditPin">♙ PIN (opcional)</label><input id="hvEditPin" name="pin" maxlength="30" autocomplete="off" placeholder="Ej. 4587" /></div></div>
+          <div class="hv-edit-three"><div class="hv-edit-field"><label>▤ Moneda</label><div class="hv-edit-currencies"><button type="button" data-moneda="PEN">S/ Soles</button><button type="button" data-moneda="USD">$ Dólares</button></div></div>
+          <div class="hv-edit-field"><label for="hvEditPrecio">◇ Precio</label><div class="hv-edit-price"><span id="hvEditSymbol">S/</span><input id="hvEditPrecio" name="precioTexto" type="number" min="0.01" step="0.01" required /></div></div>
+          <div class="hv-edit-field"><label for="hvEditDias">▣ Días</label><input type="number" id="hvEditDias" min="1" max="3650" required /></div></div>
+        </div>
+        <div class="hv-edit-field"><label for="hvEditInicio">▣ Fecha de inicio</label><input id="hvEditInicio" name="fechaInicio" type="date" required /></div>
+        <div class="hv-edit-field"><label for="hvEditVence">▣ Expiración</label><input id="hvEditVence" name="fechaVencimiento" type="date" required /></div>
+        <div class="hv-edit-field"><label>✉ Correo (cuenta seleccionada)</label><input id="hvEditCorreo" readonly /></div>
+      </div>
+      <div class="hv-edit-bottom"><div class="hv-edit-field"><label>♙ Clave (oculta por seguridad)</label><input readonly placeholder="No se copia la clave de la cuenta" /></div><div class="hv-edit-field"><label for="hvEditObservacion">✎ Observación (opcional)</label><input id="hvEditObservacion" name="observacion" maxlength="500" placeholder="Observación de la venta" /></div></div>
+      <section class="hv-edit-summary"><div class="hv-edit-summary-head"><span>▦</span><div><strong>Resumen de la venta</strong><small>Actualizado según el precio y las fechas</small></div></div>
+        <div class="hv-edit-tiles"><div><small>Precio</small><strong id="hvESPrecio"></strong></div><div><small>Por día</small><strong id="hvESDiario"></strong></div><div><small>Días usados</small><strong id="hvESUsados"></strong></div><div><small>Restante</small><strong id="hvESRestantes"></strong></div><div><small>Mi ganancia</small><strong id="hvESGanancia"></strong></div><div><small>Devolución estimada</small><strong id="hvESDevolucion"></strong></div></div>
+      </section>
+      <p class="hv-edit-notice">La venta conservará su identificación y las devoluciones realizadas. Al cambiar cuenta o perfil, se validan los cupos antes de guardar.</p>
+      <footer class="hv-edit-footer"><button type="button" class="hv-edit-cancel" data-hv-close>Cancelar</button><button type="submit" class="hv-edit-save">▣ Guardar cambios</button></footer>
+    </form>
+  </section>
+</div>
+<div id="hvEditSelector" class="hv-overlay hv-edit-selector-overlay" hidden>
+ <section class="hv-edit-select-dialog" role="dialog" aria-modal="true" aria-labelledby="hvEditSelectTitle">
+  <header class="hv-select-head">
+    <div class="hv-select-heading"><span class="hv-select-icon">▣</span><div><h2 id="hvEditSelectTitle">Seleccionar cuenta de streaming</h2><p id="hvEditSelectSubtitle">Mostrando cuentas disponibles</p></div></div>
+    <button type="button" class="hv-close" id="hvEditSelectClose" aria-label="Cerrar">×</button>
+  </header>
+  <div class="hv-edit-select-body">
+    <label for="hvEditSearch" class="hv-select-search-label">Buscar cuenta</label>
+    <input type="search" id="hvEditSearch" placeholder="Buscar por plataforma, correo o plan..." />
+    <div class="hv-edit-select-scroll"><table>
+      <thead><tr><th></th><th>Plataforma</th><th>Cuenta / Correo</th><th>Plan</th><th>Vence</th><th>Estado</th><th>Disponibles</th><th>Perfiles</th></tr></thead>
+      <tbody id="hvEditSelectRows"></tbody>
+    </table></div>
+    <div class="hv-select-list-footer"><span id="hvEditSelectCount">0 cuentas</span><div class="hv-select-pagination"><button type="button" id="hvEditPrev">‹</button><span id="hvEditPage">1 / 1</span><button type="button" id="hvEditNext">›</button></div></div>
+    <p class="hv-edit-select-hint" id="hvEditSelectHint">El azul señala perfiles ocupados y el contorno perfiles libres. La venta actual no consume otro cupo.</p>
+  </div>
+  <footer><button class="hv-edit-cancel" type="button" id="hvEditSelectCancel">Cancelar</button><button class="hv-edit-save" type="button" id="hvEditSelectConfirm" disabled>✓ Seleccionar cuenta</button></footer>
+ </section>
+</div>
+<div id="hvRenewOverlay" class="hv-overlay" hidden>
+  <section class="hv-renew-dialog sc-renew-modern" role="dialog" aria-modal="true" aria-labelledby="hvRenewTitle">
+    <header><h2 id="hvRenewTitle">↻ Renovación de venta</h2><button type="button" class="hv-close" data-hv-close aria-label="Cerrar">×</button></header>
+    <div class="sc-renew-body">
+      <p id="hvRenewDescription" class="sc-renew-client"></p>
+      <div class="sc-renew-info"><div>Vencimiento original <strong id="scRenewOldDate">—</strong></div><div>Precio de la venta <strong id="scRenewOldPrice">—</strong></div></div>
+      <p class="sc-renew-section-label">Selecciona el tipo de renovación</p>
+      <div class="sc-renew-choices" role="radiogroup" aria-label="Tipo de renovación">
+        <label class="sc-renew-choice sc-choice-paid"><input type="radio" name="scRenewTipo" value="pagado" checked><span><strong>✓ Pago recibido</strong><small>El cliente ya pagó. Renovar inmediatamente.</small></span></label>
+        <label class="sc-renew-choice sc-choice-promise"><input type="radio" name="scRenewTipo" value="promesa"><span><strong>◷ Pagará después</strong><small>Confirmó la renovación, pero aún no paga.</small></span></label>
+      </div>
+      <form method="post" asp-page-handler="Renovar" id="scRenewPaidForm" class="sc-renew-fields">
+        <input type="hidden" name="id" id="hvRenewId" /><input type="hidden" name="buscar" value="@Model.Busqueda" /><input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+        <div class="sc-renew-grid"><div><label for="hvRenewDays">Días de renovación</label><input id="hvRenewDays" name="dias" type="number" min="1" max="365" value="30" required /></div><div><label for="hvRenewAmount">Importe recibido (<span class="sc-renew-moneda">S/</span>)</label><input id="hvRenewAmount" name="importe" type="number" min="0.01" step="0.01" required /></div></div>
+        <label for="scRenewPaidDate">Fecha en que pagó</label><input id="scRenewPaidDate" name="fechaPago" type="date" required />
+        <label class="sc-renew-check" style="margin-top:10px"><input id="scConfirmNewPayment" name="confirmarPagoNuevo" type="checkbox" value="true" required /> Confirmo que he recibido este pago y que NO lo he registrado anteriormente.</label>
+        <p class="sc-renew-tip" id="scPrevPaymentNotice">Cada renovación nueva requiere un pago distinto. Una promesa pendiente se cierra al confirmar el cobro.</p>
+        <div class="sc-renew-result"><div class="sc-renew-result-title">▣ Cálculo del nuevo vencimiento</div><div>Vencimiento original <strong id="scRenewBase">—</strong></div><div>Días de renovación <strong id="scRenewDuration">+ 30 días</strong></div><div class="sc-renew-total">Nuevo vencimiento <strong id="scRenewNewDate">—</strong></div></div>
+        <label class="sc-renew-check"><input id="scRenewCloseReminder" type="checkbox" checked disabled /> Cerrar recordatorio pendiente al confirmar el cobro</label>
+        <p class="sc-renew-tip">El nuevo vencimiento se calcula desde el vencimiento anterior, no desde la fecha de pago.</p>
+        <div class="hv-actions"><button type="button" class="hv-outlined" data-hv-close>Cancelar</button><button type="submit" class="hv-renew">Confirmar pago y renovar</button></div>
+      </form>
+      <form method="post" asp-page-handler="Seguimiento" id="scRenewPromiseForm" class="sc-renew-fields" hidden>
+        <input type="hidden" name="id" id="scRenewPromiseId" /><input type="hidden" name="buscar" value="@Model.Busqueda" /><input type="hidden" name="estado" value="@Model.Filtro" /><input type="hidden" name="plataforma" value="@Model.PlataformaFiltro" />
+        <div class="sc-renew-grid"><div><label for="scPromiseDays">Días de renovación (estimados)</label><input id="scPromiseDays" name="diasRenovacion" type="number" min="1" max="365" value="30" required /></div><div><label for="scPromiseAmount">Importe pendiente (<span class="sc-renew-moneda">S/</span>)</label><input id="scPromiseAmount" name="importePendiente" type="number" min="0" step="0.01" required /></div></div>
+        <label for="scPromiseDate">Fecha prometida de pago</label><input id="scPromiseDate" name="fechaPrometida" type="date" required />
+        <label class="sc-reserva-label"><input id="scPromiseReserve" name="reservarPerfil" value="true" type="checkbox" checked /> Reservar perfil hasta la fecha prometida</label>
+        <label for="scPromiseNote">Nota / recordatorio</label><textarea id="scPromiseNote" name="nota" maxlength="500" rows="3" required placeholder="Ejemplo: Me pagará el sábado."></textarea>
+        <p class="sc-renew-tip">Guardar una promesa NO registra dinero ni renueva la venta. La reserva mantiene ocupado el perfil hasta la fecha acordada.</p>
+        <div class="hv-actions"><button type="button" class="hv-outlined" data-hv-close>Cancelar</button><button type="submit" class="hv-renew">Guardar promesa</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+    const ventas = @Html.Raw(JsonSerializer.Serialize(Model.Ventas, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+    const porId = new Map(ventas.map(v => [v.id, v]));
+    const editClientes = @Html.Raw(JsonSerializer.Serialize(Model.ClientesEditar, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+    const editCuentas = @Html.Raw(JsonSerializer.Serialize(Model.CuentasEditar, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+    const editOverlay=document.getElementById('hvEditOverlay');
+    const editSelector=document.getElementById('hvEditSelector');
+    const editEl=id=>document.getElementById(id);
+    let editVenta=null,editSelectedAccount=null,editPendingAccount=null;
+    const overlay = document.getElementById('hvOverlay');
+    const renewOverlay = document.getElementById('hvRenewOverlay');
+    let actual = null;
+    const logosCatalogo = @Html.Raw(JsonSerializer.Serialize(Model.LogosPorPlataforma));
+    function logoPath(p) {
+        const nombre = (p || '').trim();
+        if (!nombre) return '';
+        const encontrado = Object.keys(logosCatalogo).find(k => k.toLowerCase() === nombre.toLowerCase());
+        const ruta = encontrado ? logosCatalogo[encontrado] : '';
+        if (ruta) return ruta;
+        if (nombre === 'HBO') return '/img/plataformas/hbo.svg';
+        if (nombre === 'DIRECTV GO') return '/img/plataformas/directvgo.svg';
+        const dominios = {
+            'ChatGPT Plus': 'chatgpt.com', 'Netflix': 'netflix.com',
+            'Disney': 'disneyplus.com', 'Prime Video': 'primevideo.com',
+            'Spotify': 'spotify.com', 'Apple TV': 'tv.apple.com',
+            'Paramount+': 'paramountplus.com', 'Crunchyroll': 'crunchyroll.com',
+            'Deezer': 'deezer.com', 'Tidal': 'tidal.com',
+            'Movistar TV': 'movistar.com.pe', 'Drive': 'drive.google.com'
+        };
+        const key = Object.keys(dominios).find(k => k.toLowerCase() === nombre.toLowerCase());
+        return key ? 'https://www.google.com/s2/favicons?domain=' + dominios[key] + '&sz=128' : '';
+    }
+    function simbolo(v){ return v.moneda === 'USD' ? 'US$' : 'S/'; }
+    function dinero(v, n){ return simbolo(v) + ' ' + Number(n).toLocaleString('es-PE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+    function fecha(raw){ const s = (raw || '').slice(0,10).split('-');return s.length === 3 ? s[2]+'/'+s[1]+'/'+s[0] : '—'; }
+    function row(titulo, valor){ const el = document.createElement('div');el.className='hv-detail-row';
+        const a=document.createElement('span');a.textContent=titulo;
+        const b=document.createElement('strong');b.textContent=valor||'—';
+        const iconos={'Cliente':'user-round','Perfil':'users','PIN':'shield-check','Correo':'mail','Precio':'circle-dollar-sign','Inicio':'calendar-days','Vence':'calendar-check','Días restantes':'clock','Días usados':'history','Ganancia por uso':'chart-no-axes-column','Teléfono':'phone','Telegram':'send','Observación':'file-text'};
+        const marcas={'Cliente':'♙','Perfil':'♧','PIN':'♢','Correo':'✉','Precio':'＄','Inicio':'▦','Vence':'▦','Fecha de inicio':'▦','Fecha de vencimiento':'▦','Contacto':'☎','Días restantes':'◷','Días usados':'◴','Ganancia por uso':'▥','Teléfono':'♧','Telegram':'➤','Observación':'▤'};
+        const mark=document.createElement('i');mark.textContent=marcas[titulo]||'•';a.prepend(mark);
+        el.append(a,b);return el; }
+    function contactoRow(v){
+        const el=document.createElement('div');el.className='hv-detail-row hv-contact-row';
+        const title=document.createElement('span');const ic=document.createElement('i');ic.textContent='☎';title.append(ic,document.createTextNode('Contacto'));
+        const box=document.createElement('div');box.className='hv-detail-contact-links';
+        const digits=(v.numero||'').replace(/\D/g,'');const numero=digits.length===9?'51'+digits:digits;
+        const usuario=(v.telegram||'').trim().replace(/^@@/, '');
+        function link(href,texto,clase,svg){ const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.className=clase;a.innerHTML=svg;const s=document.createElement('span');s.textContent=texto;a.append(s);return a; }
+        const waSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.7 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20Zm4.4-6.1c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1l-.7.8c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.6-3.2-2.9-.2-.3 0-.4.1-.6l.5-.6c.1-.1.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1.1 2.7 1.2 2.9c.2.2 2.1 3.3 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.9-.8 2.1-1.6.3-.8.3-1.5.2-1.6l-1.3-.6Z"/></svg>';
+        const tgSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m21.5 3-19 7.4c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.2-7c.5-.4 1-.2.6.2l-9.1 8.2-.3 4.9c.4 0 .6-.2.9-.4l2.3-2.3 4.8 3.6c.9.5 1.5.3 1.7-.9l3.3-15.4c.3-1.4-.5-2-1.1-1.4Z"/></svg>';
+        if(numero.length>=9&&numero.length<=15) box.append(link('https://wa.me/'+numero, v.numero, 'hv-detail-wa',waSvg));
+        if(/^[A-Za-z0-9_]{5,32}$/.test(usuario)) box.append(link('https://t.me/'+usuario,'@@'+usuario,'hv-detail-tg',tgSvg));
+        if(!box.children.length) {const empty=document.createElement('strong');empty.textContent='Sin contacto registrado';box.append(empty);}
+        el.append(title,box);return el;
+    }
+    function detalle(id){ const v=porId.get(Number(id));if(!v)return;actual=v;
+        const logoEl=document.getElementById('hvDetailLogo');logoEl.textContent=(v.plataforma||'S').slice(0,1);const src=logoPath(v.plataforma);if(src){logoEl.textContent='';const img=document.createElement('img');img.src=src;img.alt='';img.onerror=()=>{logoEl.textContent=(v.plataforma||'S').slice(0,1);};logoEl.append(img);}
+        document.getElementById('hvDetailPlatform').textContent=v.plataforma;
+        document.getElementById('hvDetailPlan').textContent=v.plan+' · '+v.tipoCuenta;
+        document.getElementById('hvDetailStatus').textContent=v.noRenovar?'No renovar':v.estadoVisual;
+        const div=document.getElementById('hvDetailRows');div.replaceChildren();
+        [['Cliente',v.cliente],['Perfil',v.perfil || 'Cuenta completa'],['PIN',v.pin || 'No registrado'],['Correo',v.correo],['Fecha de inicio',fecha(v.fechaInicio)],['Fecha de vencimiento',fecha(v.fechaVencimiento)],['Contacto',null],['Observación',v.observacion]].forEach(([titulo,valor])=>{ if(titulo==='Contacto') div.appendChild(contactoRow(v)); else div.appendChild(row(titulo,valor)); });
+        document.getElementById('hvDetailRefund').textContent=dinero(v,v.devolucionReal);
+        document.getElementById('hvDetailDaysLeft').textContent = v.diasRestantes > 0 ? ('Quedan ' + v.diasRestantes + ' días') : (v.diasRestantes === 0 ? 'Vence hoy' : 'Vencida');
+        document.getElementById('hvDetailBottomStatus').textContent = v.noRenovar ? 'No renovar' : v.estadoVisual;
+        document.getElementById('hvDetailBottomDescription').textContent = v.noRenovar ? 'El servicio termina al vencer.' : (v.estadoVisual === 'Activa' ? 'Venta vigente y en curso.' : 'Revisar estado de la venta.');
+        overlay.hidden=false;
+    }
+    function editLogo(platform){return logoPath(platform);}
+    function editDate(raw){return (raw||'').slice(0,10);}
+    function editDateLocal(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+    function editDateObj(s){const a=(s||'').split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):new Date();}
+    function editCapacity(c){return c.tipoCuenta==='Cuenta completa'?1:c.plan?.toLowerCase()==='premium'?5:['standard','estándar'].includes(c.plan?.toLowerCase())?3:0;}
+    function editFree(c){return editCapacity(c)-(c.ocupados||0)+(editVenta?.cuentaStreamingId===c.id && editVenta.estadoVisual==='Activa'?1:0);}
+    function editAlert(m){editEl('hvEditError').textContent=m;editEl('hvEditError').hidden=false;editEl('hvEditError').scrollIntoView({block:'nearest'});}
+    function editContact(){const c=editClientes.find(x=>x.id===Number(editEl('hvEditCliente').value));const phone=c?.numero||'';const telegram=c?.telegram||'';
+        editEl('hvEditPhone').textContent=phone?'☎ '+phone:'☎ Sin número registrado';editEl('hvEditTelegram').textContent=telegram?'✉ '+telegram:'✉ Sin Telegram registrado';
+        const digits=phone.replace(/\D/g,'');const n=digits.length===9?'51'+digits:digits;const wa=editEl('hvEditWaLink');wa.href=n.length>=9&&n.length<=15?'https://wa.me/'+n:'#';wa.classList.toggle('disabled',!(n.length>=9&&n.length<=15));
+        const tg=telegram.trim().replace(/^\x40/,'');const ta=editEl('hvEditTgLink');ta.href=/^[A-Za-z0-9_]{5,32}$/.test(tg)?'https://t.me/'+tg:'#';ta.classList.toggle('disabled',!(/^[A-Za-z0-9_]{5,32}$/.test(tg)));
+    }
+    function editCurrency(v){editEl('hvEditMoneda').value=v;editEl('hvEditSymbol').textContent=v==='USD'?'US$':'S/';document.querySelectorAll('.hv-edit-currencies button').forEach(b=>b.classList.toggle('active',b.dataset.moneda===v));editSummary();}
+    function editAccount(c){editSelectedAccount=c;editEl('hvEditCuenta').value=c?.id||'';editEl('hvEditAccountText').textContent=c?c.plataforma+' - '+c.correo:'Seleccione una cuenta';editEl('hvEditPlatformText').textContent=c?.plataforma||'Seleccione una cuenta';editEl('hvEditCorreo').value=c?.correo||'';
+        const img=editEl('hvEditLogo');img.src=editLogo(c?.plataforma);img.hidden=!img.src||!c;
+        const isProfile=c?.tipoCuenta==='Perfil';editEl('hvEditPerfil').disabled=!isProfile;editEl('hvEditPin').disabled=!isProfile;editEl('hvEditPerfil').required=isProfile;
+        if(c){editEl('hvEditTipo').value=c.tipoCuenta;}if(!isProfile){editEl('hvEditPerfil').value='';editEl('hvEditPin').value='';}
+    }
+    function editSummary(){const price=Number(editEl('hvEditPrecio').value)||0;const start=editDateObj(editEl('hvEditInicio').value);const end=editDateObj(editEl('hvEditVence').value);const total=Math.max(1,Math.round((end-start)/86400000));const now=new Date();now.setHours(0,0,0,0);const used=Math.max(0,Math.min(total,Math.round((now-start)/86400000)));const left=total-used;const sign=editEl('hvEditMoneda').value==='USD'?'US$':'S/';const val=n=>sign+' '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+      editEl('hvESPrecio').textContent=val(price);editEl('hvESDiario').textContent=val(price/total);editEl('hvESUsados').textContent=used;editEl('hvESRestantes').textContent=left;editEl('hvESGanancia').textContent=val(price*used/total);editEl('hvESDevolucion').textContent=val(price*left/total);
+    }
+    function editOpen(){if(!actual)return;editVenta=actual;editEl('hvEditError').hidden=true;
+      editEl('hvEditId').value=actual.id;editEl('hvEditCliente').value=actual.clienteId;editEl('hvEditTipo').value=actual.tipoCuenta;editEl('hvEditPerfil').value=actual.perfil||'';editEl('hvEditPin').value=actual.pin||'';editCurrency(actual.moneda);editEl('hvEditPrecio').value=Number(actual.precio).toFixed(2);editEl('hvEditInicio').value=editDate(actual.fechaInicio);editEl('hvEditVence').value=editDate(actual.fechaVencimiento);editEl('hvEditDias').value=actual.diasTotales;editEl('hvEditObservacion').value=actual.observacion||'';
+      const c=editCuentas.find(x=>Number(x.id)===Number(actual.cuentaStreamingId));
+      if(c){editAccount(c);}else{editAccount(null);editEl('hvEditTipo').value=actual.tipoCuenta;editAlert('La cuenta asignada no está en la lista de cuentas. Comprueba que siga registrada.');}
+      editEl('hvEditPerfil').value=actual.perfil||'';editEl('hvEditPin').value=actual.pin||'';editContact();editSummary();overlay.hidden=true;editOverlay.hidden=false;
+    }
+    let editSelectorPage=0;
+    const editSelectorPageSize=5;
+    function editPickOpen(){
+      editPendingAccount=editSelectedAccount?.id||null;
+      editSelectorPage=0;
+      editEl('hvEditSearch').value='';
+      editPickRender();
+      editSelector.hidden=false;
+    }
+    function editPickRender(){
+      const type=editEl('hvEditTipo').value;
+      editEl('hvEditSelectSubtitle').textContent=type==='Perfil'
+        ? 'Mostrando cuentas Perfil con cupos libres (Premium: 5, Standard: 3)'
+        : 'Mostrando cuentas completas disponibles';
+      const search=editEl('hvEditSearch').value.trim().toLowerCase();
+      const tbody=editEl('hvEditSelectRows');
+      tbody.replaceChildren();
+      const items=editCuentas.filter(c=>c.tipoCuenta===type && c.estado==='Activa' && editFree(c)>0 && (c.plataforma+' '+c.correo+' '+c.plan).toLowerCase().includes(search));
+      const pages=Math.max(1,Math.ceil(items.length/editSelectorPageSize));
+      editSelectorPage=Math.min(editSelectorPage,pages-1);
+      const visible=items.slice(editSelectorPage*editSelectorPageSize,(editSelectorPage+1)*editSelectorPageSize);
+      function td(text,cls){const el=document.createElement('td');if(cls)el.className=cls;el.textContent=text;return el;}
+      visible.forEach(c=>{
+        const tr=document.createElement('tr');tr.className='hv-select-item'+(c.id===editPendingAccount?' active':'');
+        const choose=td(c.id===editPendingAccount?'◉':'○','hv-select-radio');
+        const platform=document.createElement('td');
+        const platformCell=document.createElement('div');platformCell.className='hv-select-platform';
+        const img=document.createElement('img');img.src=logoPath(c.plataforma);img.alt='';img.onerror=()=>{img.style.display='none';};
+        const name=document.createElement('strong');name.textContent=c.plataforma;
+        platformCell.append(img,name);platform.append(platformCell);
+        const email=td(c.correo,'hv-select-email');
+        const plan=td(c.plan);
+        const vence=td(c.fechaVencimiento?fecha(c.fechaVencimiento):'—');
+        const state=document.createElement('td');const badge=document.createElement('span');badge.className='hv-select-state';badge.textContent='Activa';state.append(badge);
+        const avail=document.createElement('td');const left=document.createElement('span');left.className='hv-select-free';left.textContent=c.tipoCuenta==='Perfil'?editFree(c)+' de '+editCapacity(c):'Disponible';avail.append(left);
+        const icons=document.createElement('td');const people=document.createElement('div');people.className='hv-select-people';
+        if(c.tipoCuenta==='Perfil'){
+          const capacity=editCapacity(c);
+          const occupied=capacity-editFree(c);
+          for(let i=0;i<capacity;i++){
+            const avatar=document.createElement('span');avatar.className='hv-select-person '+(i<occupied?'occupied':'free');avatar.setAttribute('aria-label',i<occupied?'Perfil ocupado':'Perfil disponible');avatar.title=i<occupied?'Perfil ocupado':'Perfil disponible';people.append(avatar);
+          }
+        }else people.textContent='1 cuenta';
+        icons.append(people);
+        tr.append(choose,platform,email,plan,vence,state,avail,icons);
+        tr.addEventListener('click',()=>{editPendingAccount=c.id;editPickRender();});
+        tbody.append(tr);
+      });
+      if(!items.length){const tr=document.createElement('tr');const cell=td('No hay cuentas disponibles para este tipo','hv-select-empty');cell.colSpan=8;tr.append(cell);tbody.append(tr);}
+      editEl('hvEditSelectCount').textContent='Mostrando '+visible.length+' de '+items.length+' cuentas';
+      editEl('hvEditPage').textContent=(editSelectorPage+1)+' / '+pages;
+      editEl('hvEditPrev').disabled=editSelectorPage===0;
+      editEl('hvEditNext').disabled=editSelectorPage>=pages-1;
+      editEl('hvEditSelectConfirm').disabled=!items.some(c=>c.id===editPendingAccount);
+    }
+    editEl('hvEditPrev').addEventListener('click',()=>{if(editSelectorPage>0){editSelectorPage--;editPickRender();}});
+    editEl('hvEditNext').addEventListener('click',()=>{editSelectorPage++;editPickRender();});
+    editEl('hvEditSelectConfirm').addEventListener('click',()=>{const c=editCuentas.find(x=>x.id===editPendingAccount);if(c&&editFree(c)>0){editAccount(c);editSelector.hidden=true;}});
+    editEl('hvEditSelectClose').addEventListener('click',()=>editSelector.hidden=true);editEl('hvEditSelectCancel').addEventListener('click',()=>editSelector.hidden=true);
+    editEl('hvEditPick').addEventListener('click',editPickOpen);editEl('hvEditSearch').addEventListener('input',editPickRender);
+    editEl('hvEditTipo').addEventListener('change',()=>{editSelectedAccount=null;editAccount(null);editPickOpen();});
+    editEl('hvEditCliente').addEventListener('change',editContact);
+    document.querySelectorAll('.hv-edit-currencies button').forEach(b=>b.addEventListener('click',()=>editCurrency(b.dataset.moneda)));
+    editEl('hvEditDias').addEventListener('input',()=>{const days=Number(editEl('hvEditDias').value);if(days>=1&&days<=3650){const date=editDateObj(editEl('hvEditInicio').value);date.setDate(date.getDate()+days);editEl('hvEditVence').value=editDateLocal(date);editSummary();}});
+    editEl('hvEditInicio').addEventListener('change',()=>{editEl('hvEditDias').dispatchEvent(new Event('input'));editSummary();});
+    editEl('hvEditVence').addEventListener('change',()=>{const duration=Math.round((editDateObj(editEl('hvEditVence').value)-editDateObj(editEl('hvEditInicio').value))/86400000);editEl('hvEditDias').value=duration>0?duration:1;editSummary();});
+    editEl('hvEditPrecio').addEventListener('input',editSummary);
+    editEl('hvEditForm').addEventListener('submit',e=>{editEl('hvEditError').hidden=true;const p=Number(editEl('hvEditPrecio').value);if(!editSelectedAccount || editFree(editSelectedAccount)<1){e.preventDefault();editAlert('Selecciona una cuenta con disponibilidad.');return;}
+      if(!(p>0)||editEl('hvEditVence').value<=editEl('hvEditInicio').value){e.preventDefault();editAlert('Revisa el precio y las fechas.');return;}
+      if(!confirm('¿Guardar los cambios de esta venta?'))e.preventDefault();});
+    document.querySelector('.hv-edit-open').addEventListener('click',editOpen);
+    const scPaidForm=document.getElementById('scRenewPaidForm');
+    const scPromiseForm=document.getElementById('scRenewPromiseForm');
+    const scFmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+    const scDateLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const scParseDate=s=>{const [y,m,d]=(s||'').substring(0,10).split('-').map(Number);return new Date(y,m-1,d);};
+    function scUpdateRenew(){if(!actual)return;const days=Number(document.getElementById('hvRenewDays').value)||0;const base=scParseDate(actual.fechaVencimiento);const result=new Date(base);result.setDate(result.getDate()+days);
+        document.getElementById('scRenewBase').textContent=scFmt(base);document.getElementById('scRenewDuration').textContent='+ '+days+' días';document.getElementById('scRenewNewDate').textContent=days>0&&days<=365?scFmt(result):'—';}
+    function scToggleRenew(){const promise=document.querySelector('[name="scRenewTipo"]:checked')?.value==='promesa';scPaidForm.hidden=promise;scPromiseForm.hidden=!promise;
+        document.querySelectorAll('.sc-renew-choice').forEach(x=>x.classList.toggle('sc-selected',x.querySelector('input').checked));}
+    document.querySelectorAll('[name="scRenewTipo"]').forEach(x=>x.addEventListener('change',scToggleRenew));
+    document.getElementById('hvRenewDays').addEventListener('input',scUpdateRenew);
+    scPaidForm.addEventListener('submit',e=>{if(!confirm('¿Confirmas que recibiste el pago y deseas renovar desde el vencimiento original?'))e.preventDefault();});
+    scPromiseForm.addEventListener('submit',e=>{if(!confirm('¿Guardar promesa de pago sin registrar dinero ni renovar todavía?'))e.preventDefault();});
+    function renovar(id){const v=porId.get(Number(id));if(!v || v.estado!=='Activa')return;actual=v;overlay.hidden=true;
+        document.getElementById('hvRenewId').value=v.id;
+        document.getElementById('scRenewPromiseId').value=v.id;
+        document.getElementById('hvRenewDescription').textContent=`${v.cliente} · ${v.plataforma} · ${v.perfil || 'Cuenta completa'}`;
+        document.getElementById('scRenewOldDate').textContent=fecha(v.fechaVencimiento);
+        document.getElementById('scRenewOldPrice').textContent=simbolo(v)+' '+Number(v.precio).toFixed(2);
+        document.querySelectorAll('.sc-renew-moneda').forEach(x=>x.textContent=simbolo(v));
+        document.getElementById('hvRenewAmount').value='';document.getElementById('scConfirmNewPayment').checked=false;document.getElementById('scPromiseAmount').value=Number(v.precio).toFixed(2);
+        const today=new Date();document.getElementById('scRenewPaidDate').value=scDateLocal(today);
+        const promiseDate=new Date(today);promiseDate.setDate(promiseDate.getDate()+3);document.getElementById('scPromiseDate').value=scDateLocal(promiseDate);
+        document.getElementById('scPromiseNote').value='';document.getElementById('scPromiseReserve').checked=true;
+        document.querySelector('[name="scRenewTipo"][value="pagado"]').checked=true;
+        scToggleRenew();scUpdateRenew();renewOverlay.hidden=false;
+    }
+    document.querySelectorAll('.hv-detail-button').forEach(b=>b.addEventListener('click',()=>detalle(b.dataset.id)));
+    // Abre el detalle exacto al llegar desde la campana de Inicio.
+    const idAlerta = Number(new URLSearchParams(window.location.search).get('ventaId'));
+    if (Number.isSafeInteger(idAlerta) && idAlerta > 0 && porId.has(idAlerta)) {
+        detalle(idAlerta);
+    }
+    document.querySelectorAll('.hv-renew-button').forEach(b=>b.addEventListener('click',()=>renovar(b.dataset.id)));
+    document.querySelectorAll('[data-hv-close]').forEach(b=>b.addEventListener('click',()=>{ overlay.hidden=true;renewOverlay.hidden=true;editOverlay.hidden=true;editSelector.hidden=true; }));
+    [overlay, renewOverlay, editOverlay, editSelector].forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.hidden=true;}));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){overlay.hidden=true;renewOverlay.hidden=true;editOverlay.hidden=true;editSelector.hidden=true;}});
+    document.querySelectorAll('.hv-inline-form').forEach(f=>{ const b=f.querySelector('[name="valor"]');if(!b)return;f.dataset.pregunta=b.value==='true'?'¿Marcar esta venta como No renovar? El perfil seguirá ocupado hasta vencer.':'¿Quitar la marca No renovar de esta venta?'; });
+})();
+</script>
+
+<!-- Ventana de registro: reutiliza el formulario /Ventas, sin duplicar lógica -->
+<div id="hvRegistroOverlay" class="hvr-overlay" hidden>
+  <div class="hvr-modal" role="dialog" aria-modal="true" aria-label="Registrar venta">
+    <iframe id="hvRegistroFrame" title="Registrar venta" loading="eager" src="about:blank"></iframe>
+  </div>
+</div>
+<style>
+.hvr-overlay[hidden]{display:none!important}
+.hvr-overlay{position:fixed;inset:0;z-index:150000;background:rgba(0,8,25,.84);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}
+.hvr-modal{width:min(100%,1240px);height:min(96dvh,980px);border:1px solid #1989f3;border-radius:17px;overflow:hidden;background:#071d3a;box-shadow:0 22px 85px #000c;min-height:350px}
+.hvr-modal iframe{display:block;border:0;width:100%;height:100%;background:#071d3a}
+@@media(max-width:760px){.hvr-overlay{padding:4px}.hvr-modal{height:calc(100dvh - 8px);border-radius:10px}}
+
+/* AJUSTE FINAL: 16 columnas visibles sin recortar Detalle ni Eliminar */
+.hv-root, .hv-table-wrap, .hv-table-scroll { min-width:0 !important; max-width:100% !important; }
+.hv-table-wrap, .hv-table-scroll { overflow-x:hidden !important; }
+.hv-table {
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+  table-layout:fixed !important; font-size:10px !important;
+}
+.hv-table th, .hv-table td {
+  box-sizing:border-box !important; min-width:0 !important;
+  width:auto; max-width:none; padding:6px 3px !important;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:10px !important;
+}
+.hv-table th {font-size:9px !important;letter-spacing:0 !important;padding:8px 2px !important;}
+.hv-table th:nth-child(1){width:8% !important}
+.hv-table th:nth-child(2){width:7% !important}
+.hv-table th:nth-child(3){width:6% !important}
+.hv-table th:nth-child(4){width:2.5% !important}
+.hv-table th:nth-child(5){width:10% !important}
+.hv-table th:nth-child(6){width:5.5% !important}
+.hv-table th:nth-child(7){width:6.5% !important}
+.hv-table th:nth-child(8){width:6.5% !important}
+.hv-table th:nth-child(9){width:5% !important}
+.hv-table th:nth-child(10){width:8% !important}
+.hv-table th:nth-child(11){width:6% !important}
+.hv-table th:nth-child(12){width:6% !important}
+.hv-table th:nth-child(13){width:9.5% !important}
+.hv-table th:nth-child(14){width:3.5% !important}
+.hv-table th:nth-child(15){width:5.5% !important}
+.hv-table th:nth-child(16){width:6% !important}
+.hv-table td.hv-acciones-cell {width:auto !important;min-width:0 !important;max-width:none !important;overflow:visible !important;padding:4px 2px !important;}
+.hv-acciones {display:flex !important; align-items:center !important;justify-content:center !important;gap:3px !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow:visible !important;}
+.hv-acciones .btn-detalle {flex:1 1 auto !important;width:auto !important;min-width:0 !important;height:29px !important;min-height:29px !important;padding:0 3px !important;font-size:9px !important;}
+.hv-acciones .hv-eliminar-form {flex:0 0 27px !important;width:27px !important;min-width:27px !important;}
+.hv-acciones .btn-eliminar {flex:0 0 27px !important;width:27px !important;min-width:27px !important;height:29px !important;min-height:29px !important;}
+.hv-email {max-width:100% !important;width:100% !important;display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+.hv-platform{gap:3px !important; min-width:0 !important;}
+.hv-platform > div{min-width:0 !important;overflow:hidden !important;}
+.hv-platform strong,.hv-platform small{display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font-size:9px !important;}
+.hv-logo {flex-shrink:0 !important;width:24px !important;height:24px !important;min-width:24px !important;}
+.hv-table .sc-anadir,.hv-table .sc-comentario-vacio,.hv-table .sc-fecha-boton,.hv-table .sc-comentario-boton {max-width:100% !important;min-width:0 !important;padding:5px 3px !important;overflow:hidden !important;text-overflow:ellipsis !important;font-size:9px !important;}
+.hv-contacts{justify-content:center !important;gap:2px !important;}
+.hv-contacts a {width:100% !important;max-width:76px !important;min-width:0 !important;height:28px !important;padding:0 2px !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:2px !important;font-size:9px !important;}
+.hv-contacts a svg {width:13px !important;height:13px !important;flex-shrink:0 !important;}
+.hv-contacts a span {min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+.hv-table .hv-renew,.hv-table .hv-stop,.hv-table .hv-resume{max-width:100% !important;min-width:0 !important;width:100% !important;min-height:29px !important;padding:4px 2px !important;font-size:9px !important;}
+.hv-key-cell {width:auto !important;min-width:0 !important;}
+.hv-key-cell .hv-key-icon{width:29px !important;min-width:29px !important;height:29px !important;min-height:29px !important;}
+.hv-days {padding:5px 2px !important;font-size:9px !important;}
+@@media(max-width:1250px){.hv-root{padding:9px !important}.hv-table th,.hv-table td{font-size:9px !important}.hv-table th{font-size:8px !important}.hv-table .hv-contacts a span{display:none !important}.hv-logo{width:19px !important;height:19px !important;min-width:19px !important}.hv-acciones .btn-detalle{font-size:8px !important}}
+@@media(max-width:850px){.hv-table-wrap,.hv-table-scroll{overflow-x:auto !important}.hv-table{min-width:1060px !important}}
+</style>
+<script>
+(function(){
+  const boton=document.getElementById('hvAbrirRegistro');
+  const overlay=document.getElementById('hvRegistroOverlay');
+  const frame=document.getElementById('hvRegistroFrame');
+  if(!boton||!overlay||!frame)return;
+  function cerrar(recargar){overlay.hidden=true;frame.src='about:blank';document.body.style.overflow='';if(recargar)window.location.reload();}
+  boton.addEventListener('click',function(){
+    frame.src='/Ventas?integrado=1';
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+  });
+  window.addEventListener('message',function(event){
+    if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
+    if(event.data==='streaming:cerrar-registro')cerrar(false);
+    if(event.data==='streaming:venta-guardada')cerrar(true);
+  });
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden)cerrar(false)});
+})();
+</script>
+
+@await Html.PartialAsync("_CampanaVencimientos")
+<script>
+(function(){
+  const id = new URLSearchParams(window.location.search).get('ventaId');
+  if(!id || !/^\d+$/.test(id)) return;
+  const button = document.querySelector('.hv-detail-button[data-id="' + id + '"]');
+  if(button) button.click();
+})();
+</script>
+
+<form id="hvClaveToken" hidden>
+    @Html.AntiForgeryToken()
+</form>
+
+<div id="hvClaveOverlay" class="hv-clave-overlay" hidden>
+    <section class="hv-clave-modal" role="dialog"
+             aria-modal="true" aria-labelledby="hvClaveTitulo">
+        <header>
+            <h2 id="hvClaveTitulo">🔐 Clave de la cuenta</h2>
+            <button type="button" id="hvClaveCerrarX">×</button>
+        </header>
+
+        <div class="hv-clave-contenido">
+            <strong id="hvClavePlataforma"></strong>
+            <p id="hvClaveCorreo"></p>
+
+            <label for="hvClaveValor">Contraseña</label>
+            <div class="hv-clave-fila">
+                <input id="hvClaveValor" type="password"
+                       readonly autocomplete="off" />
+                <button type="button" id="hvClaveMostrar">
+                    Mostrar
+                </button>
+                <button type="button" id="hvClaveCopiar">
+                    Copiar
+                </button>
+            </div>
+
+            <p id="hvClaveMensaje" aria-live="polite"></p>
+        </div>
+
+        <footer>
+            <button type="button" id="hvClaveCerrar">
+                Cerrar
+            </button>
+        </footer>
+    </section>
+</div>
+
+<script>
+    (() => {
+        const overlay = document.getElementById("hvClaveOverlay");
+        const campo = document.getElementById("hvClaveValor");
+        const mensaje = document.getElementById("hvClaveMensaje");
+
+        function cerrar() {
+            overlay.hidden = true;
+            campo.value = "";
+            campo.type = "password";
+            mensaje.textContent = "";
+        }
+
+        document.querySelectorAll(".hv-ver-clave").forEach(boton => {
+            boton.addEventListener("click", async () => {
+                campo.value = "";
+                campo.type = "password";
+                mensaje.textContent = "Consultando contraseña...";
+
+                document.getElementById("hvClavePlataforma").textContent =
+                    boton.dataset.cuentaNombre || "";
+
+                document.getElementById("hvClaveCorreo").textContent =
+                    boton.dataset.cuentaCorreo || "";
+
+                overlay.hidden = false;
+
+                try {
+                    const token = document.querySelector(
+                        '#hvClaveToken input[name="__RequestVerificationToken"]'
+                    ).value;
+
+                    const datos = new URLSearchParams();
+                    datos.append("id", boton.dataset.cuentaId);
+                    datos.append("__RequestVerificationToken", token);
+
+                    const respuesta = await fetch(
+                        "/CuentasStreaming?handler=VerClave",
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            cache: "no-store",
+                            headers: {
+                                "Content-Type":
+                                    "application/x-www-form-urlencoded"
+                            },
+                            body: datos.toString()
+                        }
+                    );
+
+                    if (!respuesta.ok) {
+                        throw new Error("No se pudo consultar la clave.");
+                    }
+
+                    const resultado = await respuesta.json();
+
+                    if (!resultado.ok) {
+                        throw new Error(
+                            resultado.mensaje || "Clave no disponible."
+                        );
+                    }
+
+                    campo.value = resultado.clave;
+                    mensaje.textContent = "";
+                } catch (error) {
+                    mensaje.textContent = error.message;
+                }
+            });
+        });
+
+        document.getElementById("hvClaveMostrar")
+            .addEventListener("click", () => {
+                campo.type = campo.type === "password"
+                    ? "text" : "password";
+            });
+
+        document.getElementById("hvClaveCopiar")
+            .addEventListener("click", async () => {
+                if (!campo.value) return;
+                try {
+                    await navigator.clipboard.writeText(campo.value);
+                    mensaje.textContent = "Clave copiada.";
+                } catch {
+                    mensaje.textContent = "No se pudo copiar la clave.";
+                }
+            });
+
+        document.getElementById("hvClaveCerrar")
+            .addEventListener("click", cerrar);
+
+        document.getElementById("hvClaveCerrarX")
+            .addEventListener("click", cerrar);
+
+        overlay.addEventListener("click", e => {
+            if (e.target === overlay) cerrar();
+        });
+    })();
+</script>
+
+<style>
+
+/* VER CLAVE EN REGISTRO DE VENTAS (estilos aislados) */
+.hv-detalle-clave-actions{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap}
+.hv-detalle-clave-cell{white-space:nowrap}
+.hv-detalle-clave-actions .hv-outlined{flex-shrink:0}
+.hv-ver-clave{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 8px;border:1px solid #168cff;border-radius:7px;background:#0c4380;color:#eaf5ff;font:700 11px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.hv-ver-clave:hover{background:#1263aa}
+.hv-clave-overlay[hidden]{display:none!important}
+.hv-clave-overlay{position:fixed;inset:0;z-index:250000;display:flex;align-items:center;justify-content:center;background:rgba(0,8,25,.85);padding:15px}
+.hv-clave-modal{width:min(460px,100%);max-height:95dvh;overflow-y:auto;background:#081e3d;border:1px solid #168cff;border-radius:14px;color:#fff;box-shadow:0 24px 85px #0009}
+.hv-clave-modal header,.hv-clave-modal footer{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#0a2547;border-bottom:1px solid #204b77}
+.hv-clave-modal footer{border-bottom:0;border-top:1px solid #204b77;justify-content:flex-end}
+.hv-clave-modal h2{font-size:19px;margin:0;color:#fff}
+.hv-clave-modal button{background:#125ba9;color:#fff;border:1px solid #278cff;border-radius:7px;padding:9px 12px;cursor:pointer}
+.hv-clave-modal button:hover{filter:brightness(1.14)}
+.hv-clave-contenido{padding:20px;display:grid;gap:9px}
+.hv-clave-contenido p{color:#afc9e6;margin:2px 0 8px;overflow-wrap:anywhere}
+.hv-clave-contenido label{display:block;margin-bottom:0;font-size:13px;color:#d1e6fb}
+.hv-clave-fila{display:flex;gap:7px;flex-wrap:wrap}
+.hv-clave-fila input{flex:1 1 150px;min-width:0;background:#102f55;color:#fff;border:1px solid #3576ad;border-radius:7px;padding:10px;font:14px 'Segoe UI',Arial,sans-serif}
+#hvClaveMensaje{min-height:1.2em;font-size:12px}
+@@media(max-width:700px){.hv-detalle-clave-actions{flex-direction:column}}
+
+
+/* BOTON DE LLAVE COMPACTO - REGISTRO DE VENTAS */
+.hv-key-cell{text-align:center;white-space:nowrap;width:52px;min-width:52px}
+.hv-key-cell .hv-key-icon{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:35px!important;min-width:35px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid #e1aa23!important;border-radius:8px!important;background:linear-gradient(180deg,#d89a10,#976000)!important;color:#fff7d7!important;cursor:pointer;vertical-align:middle;box-shadow:inset 0 1px 0 #ffffff28;transition:filter .15s,transform .15s}
+.hv-key-cell .hv-key-icon svg{display:block!important;width:17px!important;height:17px!important;flex:none!important}
+.hv-key-cell .hv-key-icon:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.hv-key-cell .hv-key-icon:focus-visible{outline:2px solid #ffe08c;outline-offset:2px}
+
+/* Detalle y eliminar: fila compacta, sin solapamientos */
+.hv-table th:nth-child(13),
+.hv-table td.hv-acciones-cell {
+    box-sizing: border-box;
+    width: 140px;
+    min-width: 140px;
+    text-align: center;
+    white-space: nowrap;
+}
+.hv-table td.hv-acciones-cell { padding: 5px 8px !important; }
+.hv-acciones {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    width: max-content;
+    max-width: none;
+}
+.hv-acciones .btn-detalle,
+.hv-acciones .btn-eliminar {
+    box-sizing: border-box;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.hv-acciones .btn-detalle {
+    width: 77px;
+    padding: 0 7px !important;
+    border: 1px solid #297bc4 !important;
+    background: #0b3058 !important;
+    color: #fff !important;
+}
+.hv-acciones .btn-eliminar {
+    width: 34px;
+    min-width: 34px;
+    padding: 0 !important;
+    border: 1px solid #e25173 !important;
+    background: #8b203d !important;
+    color: #fff !important;
+}
+.hv-acciones .btn-eliminar svg { display: block; flex-shrink: 0; }
+.hv-acciones .btn-detalle:hover { background: #125083 !important; }
+.hv-acciones .btn-eliminar:hover { background: #ae294d !important; }
+.hv-acciones .btn-detalle:focus-visible,
+.hv-acciones .btn-eliminar:focus-visible { outline: 2px solid #8fcaff; outline-offset: 2px; }
+.hv-acciones .hv-eliminar-form {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    min-width: 34px;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* AJUSTE FINAL: 16 columnas visibles sin recortar Detalle ni Eliminar */
+.hv-root, .hv-table-wrap, .hv-table-scroll { min-width:0 !important; max-width:100% !important; }
+.hv-table-wrap, .hv-table-scroll { overflow-x:hidden !important; }
+.hv-table {
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+  table-layout:fixed !important; font-size:10px !important;
+}
+.hv-table th, .hv-table td {
+  box-sizing:border-box !important; min-width:0 !important;
+  width:auto; max-width:none; padding:6px 3px !important;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:10px !important;
+}
+.hv-table th {font-size:9px !important;letter-spacing:0 !important;padding:8px 2px !important;}
+.hv-table th:nth-child(1){width:8% !important}
+.hv-table th:nth-child(2){width:7% !important}
+.hv-table th:nth-child(3){width:6% !important}
+.hv-table th:nth-child(4){width:2.5% !important}
+.hv-table th:nth-child(5){width:10% !important}
+.hv-table th:nth-child(6){width:5.5% !important}
+.hv-table th:nth-child(7){width:6.5% !important}
+.hv-table th:nth-child(8){width:6.5% !important}
+.hv-table th:nth-child(9){width:5% !important}
+.hv-table th:nth-child(10){width:8% !important}
+.hv-table th:nth-child(11){width:6% !important}
+.hv-table th:nth-child(12){width:6% !important}
+.hv-table th:nth-child(13){width:9.5% !important}
+.hv-table th:nth-child(14){width:3.5% !important}
+.hv-table th:nth-child(15){width:5.5% !important}
+.hv-table th:nth-child(16){width:6% !important}
+.hv-table td.hv-acciones-cell {width:auto !important;min-width:0 !important;max-width:none !important;overflow:visible !important;padding:4px 2px !important;}
+.hv-acciones {display:flex !important; align-items:center !important;justify-content:center !important;gap:3px !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow:visible !important;}
+.hv-acciones .btn-detalle {flex:1 1 auto !important;width:auto !important;min-width:0 !important;height:29px !important;min-height:29px !important;padding:0 3px !important;font-size:9px !important;}
+.hv-acciones .hv-eliminar-form {flex:0 0 27px !important;width:27px !important;min-width:27px !important;}
+.hv-acciones .btn-eliminar {flex:0 0 27px !important;width:27px !important;min-width:27px !important;height:29px !important;min-height:29px !important;}
+.hv-email {max-width:100% !important;width:100% !important;display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+.hv-platform{gap:3px !important; min-width:0 !important;}
+.hv-platform > div{min-width:0 !important;overflow:hidden !important;}
+.hv-platform strong,.hv-platform small{display:block !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font-size:9px !important;}
+.hv-logo {flex-shrink:0 !important;width:24px !important;height:24px !important;min-width:24px !important;}
+.hv-table .sc-anadir,.hv-table .sc-comentario-vacio,.hv-table .sc-fecha-boton,.hv-table .sc-comentario-boton {max-width:100% !important;min-width:0 !important;padding:5px 3px !important;overflow:hidden !important;text-overflow:ellipsis !important;font-size:9px !important;}
+.hv-contacts{justify-content:center !important;gap:2px !important;}
+.hv-contacts a {width:100% !important;max-width:76px !important;min-width:0 !important;height:28px !important;padding:0 2px !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:2px !important;font-size:9px !important;}
+.hv-contacts a svg {width:13px !important;height:13px !important;flex-shrink:0 !important;}
+.hv-contacts a span {min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+.hv-table .hv-renew,.hv-table .hv-stop,.hv-table .hv-resume{max-width:100% !important;min-width:0 !important;width:100% !important;min-height:29px !important;padding:4px 2px !important;font-size:9px !important;}
+.hv-key-cell {width:auto !important;min-width:0 !important;}
+.hv-key-cell .hv-key-icon{width:29px !important;min-width:29px !important;height:29px !important;min-height:29px !important;}
+.hv-days {padding:5px 2px !important;font-size:9px !important;}
+@@media(max-width:1250px){.hv-root{padding:9px !important}.hv-table th,.hv-table td{font-size:9px !important}.hv-table th{font-size:8px !important}.hv-table .hv-contacts a span{display:none !important}.hv-logo{width:19px !important;height:19px !important;min-width:19px !important}.hv-acciones .btn-detalle{font-size:8px !important}}
+@@media(max-width:850px){.hv-table-wrap,.hv-table-scroll{overflow-x:auto !important}.hv-table{min-width:1060px !important}}
+</style>

@@ -1,0 +1,22 @@
+.nrglobal-overlay[hidden]{display:none!important}
+.nrglobal-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(0,9,24,.75);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+.nrglobal-dialog{position:relative;width:min(610px,100%);max-height:calc(100vh - 36px);overflow-y:auto;box-sizing:border-box;background:linear-gradient(150deg,#092954,#06172e 85%);color:#f4f8ff;border:1px solid #168bff;border-radius:17px;padding:28px;box-shadow:0 22px 80px #0009,0 0 22px #0958a14b}
+.nrglobal-x{position:absolute;right:17px;top:12px;border:0;background:transparent;color:#c0d8fa;font-size:30px;cursor:pointer}
+.nrglobal-heading{display:flex;align-items:center;gap:16px;margin:0 25px 19px 0}
+.nrglobal-symbol{height:54px;width:54px;flex-shrink:0;display:grid;place-items:center;background:#c62b47;border:2px solid #ffab9a;border-radius:50%;font-size:32px;font-weight:700}
+.nrglobal-heading h2{font-size:25px;line-height:1.2;margin:0 0 5px;color:#fff}
+.nrglobal-heading p{margin:0;color:#9dc4ed;font-size:13px}
+.nrglobal-intro{line-height:1.6;text-align:center;margin:4px 0 19px;font-size:15px}
+.nrglobal-detail{border:1px solid #286092;background:#0a2648;border-radius:10px;padding:13px 16px;margin-bottom:16px}
+.nrglobal-detail p{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.nrglobal-detail strong{color:#b4d8ff}
+.nrglobal-warning{border:1px solid #ef5470;border-left:5px solid #f04461;border-radius:11px;padding:16px;background:rgba(145,26,50,.24)}
+.nrglobal-warning strong{color:#ff6f83;font-size:16px}
+.nrglobal-warning p{margin:9px 0 0;line-height:1.5;font-size:15px}
+.nrglobal-note{color:#a5c9f1;font-size:12px;line-height:1.5;margin:14px 0}
+.nrglobal-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.nrglobal-btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 145px;min-height:43px;border-radius:9px;padding:9px 12px;box-sizing:border-box;text-decoration:none!important;font:600 13px 'Segoe UI',Arial,sans-serif!important;cursor:pointer}
+.nrglobal-primary{background:linear-gradient(110deg,#078ff4,#1754ec)!important;border:1px solid #368dff!important;color:#fff!important}
+.nrglobal-secondary{background:#0b2645!important;border:1px solid #2386dc!important;color:#f5faff!important}
+.nrglobal-foot{display:block;color:#a4bcd5;line-height:1.4;margin-top:14px}
+@media(max-width:480px){.nrglobal-dialog{padding:20px}.nrglobal-heading h2{font-size:21px}}

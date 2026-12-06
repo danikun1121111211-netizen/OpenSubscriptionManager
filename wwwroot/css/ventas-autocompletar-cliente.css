@@ -1,0 +1,18 @@
+/* Autocompletado de Cliente - solo Registrar venta */
+#modalVenta .vm-cliente-campo { position: relative; z-index: 25; }
+#modalVenta .vm-cliente-autocomplete { position: relative; }
+#modalVenta #clienteVenta[hidden], #modalVenta #clienteSugerencias[hidden] {display:none !important}
+#modalVenta .vm-cliente-input {display:flex;align-items:center;gap:8px;height:43px;border:1px solid #2b79bd;border-radius:8px;background:#10294b;padding:0 11px;color:#a5cbf4}
+#modalVenta .vm-cliente-input:focus-within {border-color:#3eb6ff;box-shadow:0 0 0 2px #157feb45}
+#modalVenta .vm-cliente-input > span {font-size:21px;line-height:1;flex:none}
+#modalVenta .vm-cliente-input input {flex:1;width:100%;height:100%;border:0!important;box-shadow:none!important;background:transparent!important;padding:0 2px!important;font:inherit;font-size:13px;color:#fff;outline:none}
+#modalVenta .vm-cliente-input input::placeholder {color:#89aaca}
+#modalVenta .vm-cliente-sugerencias {position:absolute;top:calc(100% + 5px);left:0;right:0;background:#071e3b;border:1px solid #2896f0;border-radius:10px;padding:5px;max-height:285px;overflow-y:auto;z-index:2500;box-shadow:0 20px 45px #000b}
+#modalVenta .vm-cliente-opcion {display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 8px;color:#eff8ff;border:1px solid transparent;background:transparent;border-radius:7px;cursor:pointer}
+#modalVenta .vm-cliente-opcion:hover,#modalVenta .vm-cliente-opcion.activo {background:#104d92;border-color:#247bf1}
+#modalVenta .vm-cliente-avatar {height:32px;width:32px;flex:none;display:grid;place-items:center;background:#15579e;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
+#modalVenta .vm-cliente-descripcion {flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#modalVenta .vm-cliente-descripcion strong {font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalVenta .vm-cliente-descripcion small {color:#afd0f3;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalVenta .vm-cliente-elegir {font-size:10px;color:#a4d6ff;white-space:nowrap}
+@media(max-width:650px){#modalVenta .vm-cliente-sugerencias{max-height:220px}#modalVenta .vm-cliente-elegir{display:none}}

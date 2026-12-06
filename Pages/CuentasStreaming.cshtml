@@ -1,0 +1,449 @@
+@page
+@model StreamingWeb.Pages.CuentasStreamingModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cuentas Streaming - Streaming Control</title>
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cuentas-streaming.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app">
+    <div class="overlay" id="overlay" onclick="cerrarMenu()"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo"><div class="play">▶</div><span>Streaming <strong>Control</strong></span></div>
+        <nav class="menu" aria-label="Menú principal">
+            <a asp-page="/Panel"><span class="icono">⌂</span> Inicio</a>
+            <a asp-page="/Clientes"><span class="icono">♧</span> Clientes</a>
+            <a asp-page="/CuentasStreaming" class="activo"><span class="icono">▣</span> Cuentas Streaming</a>
+            <a asp-page="/HistorialVentas"><span class="icono">▤</span> Registro de ventas</a>
+            <a asp-page="/Reportes"><span class="icono">▥</span> Reportes</a>
+            <div class="menu-separador"></div>
+            <button type="button" onclick="pendiente('Usuarios')"><span class="icono">♙</span> Usuarios</button>
+        </nav>
+        <div class="cerrar-contenedor">
+            <form method="post" asp-page="/Panel" asp-page-handler="Salir">
+                <button class="btn-salir" type="submit">↪ Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+    <div class="principal">
+        <header class="topbar">
+            <div class="top-left"><button class="hamburguesa" type="button" onclick="abrirMenu()">☰</button><span class="top-titulo">▣ Cuentas Streaming</span></div>
+            <div class="top-right"><div class="usuario"><div class="avatar">A</div><div><strong>@User.Identity?.Name</strong><small>Administrador</small></div></div></div>
+        </header>
+        <main class="contenido">
+            <div class="cuentas-titulo">
+                <div><h1>Cuentas Streaming</h1><p>Administra las cuentas y plataformas registradas en el sistema.</p></div>
+                <button class="boton-primario" onclick="nuevaCuenta()" type="button">＋ Nueva cuenta</button>
+            </div>
+            @if (TempData["Exito"] != null) { <p class="exito">@TempData["Exito"]</p> }
+            @if (TempData["ErrorPlataforma"] != null) { <p class="mensaje-error">@TempData["ErrorPlataforma"]</p> }
+            <section class="plataformas-grid" aria-label="Plataformas registradas">
+                @foreach (var itemPlataforma in Model.Catalogo)
+                {
+                    var plataforma = itemPlataforma.Nombre;
+                    /* foreach body continues */
+                    int total = Model.Totales.GetValueOrDefault(plataforma);
+                    string sigla = plataforma switch
+                    {
+                        "ChatGPT Plus" => "✳", "Netflix" => "N", "Disney" => "D+", "Prime Video" => "P",
+                        "HBO" => "HBO", "Movistar TV" => "M", "Paramount+" => "P+", "Apple TV" => "tv",
+                        "Cable GO" => "GO", "DIRECTV GO" => "DGO", "Crunchyroll" => "C", "Universal" => "U",
+                        "Spotify" => "♫", "Drive" => "▲", "Deezer" => "Dz", _ => "◆"
+                    };
+                    <div class="plataforma-tarjeta">
+                        <div class="marca" data-plataforma="@plataforma">
+                            @if (!string.IsNullOrEmpty(Model.LogoDe(plataforma)))
+                            {
+                                <img src="@Model.LogoDe(plataforma)" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" />
+                            }
+                            <span class="marca-fallback" style="@(!string.IsNullOrEmpty(Model.LogoDe(plataforma)) ? "display:none" : "display:grid")">@sigla</span>
+                        </div>
+                        <div class="plataforma-descripcion"><strong>@plataforma</strong><b>@total</b><small>cuentas</small></div>
+                        
+                    </div>
+                }
+            </section>
+            <section class="cuentas-kpi">
+                <div><span>👥 Total de cuentas</span><strong>@Model.TotalCuentas</strong></div>
+                <div><span>● Activas</span><strong>@Model.Activas</strong></div>
+                <div><span>Ⅱ Suspendidas</span><strong>@Model.Suspendidas</strong></div>
+            </section>
+            <section class="tabla-panel">
+                <div class="tabla-cabecera">
+                    <h2>Listado de cuentas</h2>
+                    <form method="get" class="buscar-cuentas cs-filtros">
+                        <select name="PlataformaFiltro" aria-label="Filtrar por plataforma">
+                            <option value="">Todas las plataformas</option>
+                            @foreach (var plataformaFiltro in Model.Catalogo.Select(p => p.Nombre))
+                            {
+                                <option value="@plataformaFiltro" selected="@(Model.PlataformaFiltro == plataformaFiltro)">@plataformaFiltro</option>
+                            }
+                        </select>
+                        <select name="EstadoFiltro" aria-label="Filtrar por estado">
+                            <option value="">Todos los estados</option>
+                            <option value="Disponible" selected="@(Model.EstadoFiltro == "Disponible")">Disponible</option>
+                            <option value="En uso" selected="@(Model.EstadoFiltro == "En uso")">En uso</option>
+                            <option value="Suspendida" selected="@(Model.EstadoFiltro == "Suspendida")">Suspendida</option>
+                        </select>
+                        <input name="Buscar" value="@Model.Buscar" placeholder="Buscar por correo, plataforma..." type="search" aria-label="Buscar cuentas" />
+                        <button class="boton-primario" type="submit">Buscar</button>
+                        <a asp-page="/CuentasStreaming" class="cs-limpiar" title="Quitar filtros">Limpiar</a>
+                    </form>
+                </div>
+                <div class="tabla-desborde">
+                    <table class="tabla-cuentas">
+                        <thead><tr><th>N°</th><th>PLATAFORMA</th><th>CORREO / USUARIO</th><th>CLAVE</th><th>TIPO DE CUENTA</th><th>PLAN</th><th>PERFILES</th><th>ESTADO</th><th>VENCIMIENTO</th><th>ACCIONES</th></tr></thead>
+                        <tbody>
+                            @if (Model.Cuentas.Count == 0)
+                            {
+                                <tr><td colspan="9" class="sin-cuentas">No hay cuentas registradas con este filtro.</td></tr>
+                            }
+                            else
+                            {
+                                int numero = (Model.Pagina - 1) * 8;
+                                foreach (var cuenta in Model.Cuentas)
+                                {
+                                    numero++;
+                                    <tr>
+                                        <td>@numero</td>
+                                        <td>
+                                            @{
+                                                string siglaTabla = cuenta.Plataforma switch
+                                                {
+                                                    "ChatGPT Plus" => "✳", "Netflix" => "N", "Disney" => "D+", "Prime Video" => "P",
+                                                    "HBO" => "HBO", "DIRECTV GO" => "DGO", _ => cuenta.Plataforma.Length > 0 ? cuenta.Plataforma[..1] : "?"
+                                                };
+                                            }
+                                            <div class="cs-logo-tabla" title="@cuenta.Plataforma" aria-label="@cuenta.Plataforma">
+                                                @if (!string.IsNullOrEmpty(Model.LogoDe(cuenta.Plataforma)))
+                                                {
+                                                    <img src="@Model.LogoDe(cuenta.Plataforma)" alt="@cuenta.Plataforma" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" />
+                                                    <span class="cs-logo-fallback" style="display:none">@siglaTabla</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="cs-logo-fallback">@siglaTabla</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>@cuenta.Correo</td>
+                                        <td class="cs-clave-celda"><button type="button" class="cs-clave-mostrar" data-id="@cuenta.Id" data-plataforma="@cuenta.Plataforma" data-correo="@cuenta.Correo" data-logo="@Model.LogoDe(cuenta.Plataforma)" onclick="mostrarClaveCuenta(this)" aria-label="Mostrar clave de @cuenta.Plataforma"><span aria-hidden="true">◉</span> Mostrar</button></td><td>@cuenta.TipoCuenta</td>
+                                        <td><span class="etiqueta-plan">@cuenta.Plan</span></td>
+                                        @{
+                                            int capacidad = CuentasStreamingModel.Capacidad(cuenta);
+                                            int ocupados = Model.PerfilesOcupados.GetValueOrDefault(cuenta.Id, 0);
+                                            int usados = Math.Min(capacidad, ocupados);
+                                            int libres = Math.Max(0, capacidad - usados);
+                                            string estadoCupos = cuenta.Estado != "Activa" ? "Suspendida" : libres > 0 ? "Disponible" : "En uso";
+                                        }
+                                        <td>
+                                            <div class="cs-perfiles" title="@usados ocupados, @libres disponibles">
+                                                @for (int perfilNumero = 0; perfilNumero < capacidad; perfilNumero++)
+                                                {
+                                                    <span class="cs-persona @(perfilNumero < usados ? "ocupado" : "libre")" aria-label="@(perfilNumero < usados ? "Ocupado" : "Disponible")">
+                                                        <svg viewBox="0 0 24 28" aria-hidden="true"><circle cx="12" cy="7" r="5" /><path d="M3 25v-4c0-5 4-9 9-9s9 4 9 9v4z" /></svg>
+                                                    </span>
+                                                }
+                                                <b class="cs-cupos-numero">@usados/@capacidad</b>
+                                            </div>
+                                        </td>
+                                        <td><span class="cs-estado @(estadoCupos == "Disponible" ? "disponible" : estadoCupos == "En uso" ? "en-uso" : "suspendida")"><span class="cs-estado-punto"></span>@estadoCupos</span></td>
+                                        <td>@(cuenta.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                        <td>
+                                            <div class="acciones">
+                                                <button class="accion-editar" title="Editar" type="button" data-id="@cuenta.Id" data-plataforma="@cuenta.Plataforma" data-correo="@cuenta.Correo" data-tipo="@cuenta.TipoCuenta" data-plan="@cuenta.Plan" data-estado="@cuenta.Estado" data-fecha="@(cuenta.FechaVencimiento?.ToString("yyyy-MM-dd") ?? "")" onclick="editarCuenta(this)">✎</button>
+                                                <form method="post" asp-page-handler="Eliminar" asp-route-id="@cuenta.Id" onsubmit="return confirm('¿Eliminar esta cuenta definitivamente?');"><button class="accion-eliminar" title="Eliminar" type="submit">🗑</button></form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pie-tabla">
+                    <span>Mostrando @Model.Cuentas.Count de @Model.Filtradas cuentas</span>
+                    <div class="paginas">
+                        @for (int p = 1; p <= Model.TotalPaginas; p++)
+                        {
+                            <a asp-page="/CuentasStreaming" asp-route-Pagina="@p" asp-route-Buscar="@Model.Buscar" asp-route-PlataformaFiltro="@Model.PlataformaFiltro" asp-route-EstadoFiltro="@Model.EstadoFiltro" class="@(Model.Pagina == p ? "actual" : "")">@p</a>
+                        }
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="modalCuenta" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+    <div class="modal-contenido">
+        <div class="modal-encabezado"><h2 id="tituloModal">Registrar cuenta de streaming</h2><button type="button" onclick="cerrarModal()" aria-label="Cerrar">×</button></div>
+        <form method="post" asp-page-handler="Guardar" id="formCuenta">
+            <input type="hidden" asp-for="Datos.Id" />
+            <input type="hidden" asp-for="Datos.Plataforma" />
+            <div class="cp-header-plataforma">
+                <label class="etiqueta-campo">Plataforma <em>*</em></label>
+                <div class="cp-herramientas">
+                    <button type="button" class="cp-nueva-btn" onclick="abrirPlataforma()">＋ Agregar plataforma</button>
+                    <button type="button" class="cp-editar-btn" onclick="abrirSelectorEditarPlataforma()">✎ Editar plataforma</button>
+                </div>
+            </div>
+            <div class="selector-plataformas">
+                @foreach (var itemSelector in Model.Catalogo)
+                {
+                    var plataforma = itemSelector.Nombre;
+                    string sigla = plataforma switch { "ChatGPT Plus" => "✳", "Netflix" => "N", "Disney" => "D+", "Prime Video" => "P", "HBO" => "HBO", "Movistar TV" => "M", "Paramount+" => "P+", "Apple TV" => "tv", "Cable GO" => "GO", "DIRECTV GO" => "DGO", "Crunchyroll" => "C", "Universal" => "U", "Spotify" => "♫", "Drive" => "▲", "Deezer" => "Dz", _ => "◆" };
+                    <button type="button" data-plataforma="@plataforma" onclick="elegirPlataforma(this)">
+                        <span class="marca marca-selector">
+                            @if (!string.IsNullOrEmpty(Model.LogoDe(plataforma)))
+                            {
+                                <img src="@Model.LogoDe(plataforma)" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" />
+                            }
+                            <span class="marca-fallback" style="@(!string.IsNullOrEmpty(Model.LogoDe(plataforma)) ? "display:none" : "display:grid")">@sigla</span>
+                        </span>
+                        <small>@plataforma</small>
+                    </button>
+                }
+            </div>
+            <div class="campos-grid">
+                <div class="campo"><label asp-for="Datos.Correo">Correo / Usuario <em>*</em></label><input asp-for="Datos.Correo" maxlength="200" placeholder="Ingrese correo o usuario" required /></div>
+                <div class="campo"><label asp-for="Datos.Clave">Contraseña <em id="claveObligatoria">*</em></label><input asp-for="Datos.Clave" type="password" autocomplete="new-password" placeholder="Ingrese contraseña" /><small>Al editar, deja vacío para conservarla.</small></div>
+                <div class="campo"><label asp-for="Datos.TipoCuenta">Tipo de cuenta <em>*</em></label><select asp-for="Datos.TipoCuenta"><option value="Cuenta completa">Cuenta completa</option><option value="Perfil">Perfil</option></select></div>
+                <div class="campo"><label asp-for="Datos.Plan">Plan <em>*</em></label><select asp-for="Datos.Plan"><option value="Standard">Standard</option><option value="Premium">Premium</option></select></div>
+                <div class="campo"><label asp-for="Datos.Estado">Estado <em>*</em></label><select asp-for="Datos.Estado"><option>Activa</option><option>Suspendida</option></select></div>
+                <div class="campo"><label asp-for="Datos.FechaVencimiento">Fecha de vencimiento</label><input asp-for="Datos.FechaVencimiento" type="date" /></div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Mensaje)) { <p class="mensaje-error" role="alert">@Model.Mensaje</p> }
+            <div class="botones-modal"><button type="button" class="boton-cancelar" onclick="cerrarModal()">Cancelar</button><button class="boton-primario" type="submit">Guardar cuenta</button></div>
+        </form>
+    </div>
+</div>
+<div class="cp-overlay" id="modalElegirPlataforma" hidden role="dialog" aria-modal="true" aria-labelledby="cpElegirTitulo">
+    <div class="cp-ventana cp-elegir-ventana">
+        <header class="cp-cabecera">
+            <h2 id="cpElegirTitulo">Seleccionar plataforma para editar</h2>
+            <button type="button" onclick="cerrarSelectorEditarPlataforma()" aria-label="Cerrar">×</button>
+        </header>
+        <div class="cp-elegir-contenido">
+            <label for="cpBuscarEditar">Buscar plataforma</label>
+            <input id="cpBuscarEditar" type="search" placeholder="Escribe el nombre de la plataforma..." oninput="filtrarSelectorEditarPlataforma(this.value)" />
+            <div class="cp-lista-edicion" id="cpListaEdicion">
+                @foreach (var plataformaEditar in Model.Catalogo)
+                {
+                    <button type="button" class="cp-item-edicion" data-id="@plataformaEditar.Id" data-nombre="@plataformaEditar.Nombre" data-logo="@Model.LogoDe(plataformaEditar.Nombre)" onclick="seleccionarEditarPlataforma(this)">
+                        <span class="cp-item-logo">
+                            @if (!string.IsNullOrWhiteSpace(Model.LogoDe(plataformaEditar.Nombre)))
+                            {
+                                <img src="@Model.LogoDe(plataformaEditar.Nombre)" alt="" />
+                            }
+                            else
+                            {
+                                <span>▣</span>
+                            }
+                        </span>
+                        <span>@plataformaEditar.Nombre</span>
+                        <span class="cp-item-flecha">Editar ›</span>
+                    </button>
+                }
+            </div>
+            <div class="cp-botones"><button type="button" class="boton-cancelar" onclick="cerrarSelectorEditarPlataforma()">Cancelar</button></div>
+        </div>
+    </div>
+</div>
+<div class="cp-overlay" id="modalPlataforma" hidden role="dialog" aria-modal="true" aria-labelledby="cpTitulo">
+    <div class="cp-ventana">
+        <header class="cp-cabecera"><h2 id="cpTitulo">Nueva plataforma</h2><button type="button" onclick="cerrarPlataforma()" aria-label="Cerrar">×</button></header>
+        <form method="post" asp-page-handler="GuardarPlataforma" enctype="multipart/form-data" id="cpFormulario">
+            <input type="hidden" name="id" id="cpId" value="0" />
+            <label for="cpImagen">Imagen / Logo de la plataforma (PNG, JPG o WEBP, máximo 2 MB)</label>
+            <label class="cp-drop" for="cpImagen"><img id="cpPreview" alt="Vista previa" hidden/><span id="cpPlaceholder">☁ Seleccionar imagen</span></label>
+            <input type="file" name="imagen" id="cpImagen" accept="image/png,image/jpeg,image/webp" />
+            <label for="cpNombre">Nombre de la plataforma *</label>
+            <input type="text" id="cpNombre" name="nombre" minlength="2" maxlength="60" required placeholder="Ej. Nueva plataforma" />
+            <p class="cp-ayuda" id="cpAyuda">Al editar una plataforma, el nombre también cambiará en las cuentas existentes. Puedes dejar la imagen sin seleccionar para conservar su logo.</p>
+            <div class="cp-botones"><button class="boton-cancelar" type="button" onclick="cerrarPlataforma()">Cancelar</button><button class="boton-primario" type="submit">Guardar plataforma</button></div>
+        </form>
+    </div>
+</div>
+<script>
+    const cpSelectorEditar = document.getElementById('modalElegirPlataforma');
+    function abrirSelectorEditarPlataforma() {
+        const busqueda = document.getElementById('cpBuscarEditar');
+        busqueda.value = '';
+        filtrarSelectorEditarPlataforma('');
+        cpSelectorEditar.hidden = false;
+        busqueda.focus();
+    }
+    function cerrarSelectorEditarPlataforma() { cpSelectorEditar.hidden = true; }
+    function filtrarSelectorEditarPlataforma(texto) {
+        const termino = (texto || '').trim().toLocaleLowerCase('es');
+        document.querySelectorAll('#cpListaEdicion .cp-item-edicion').forEach(boton => {
+            boton.hidden = !boton.dataset.nombre.toLocaleLowerCase('es').includes(termino);
+        });
+    }
+    function seleccionarEditarPlataforma(boton) {
+        cerrarSelectorEditarPlataforma();
+        abrirPlataforma(boton);
+    }
+    const cpModal = document.getElementById('modalPlataforma');
+    function abrirPlataforma(boton) {
+        document.getElementById('cpFormulario').reset();
+        const editar = !!boton;
+        document.getElementById('cpTitulo').textContent = editar ? 'Editar plataforma' : 'Nueva plataforma';
+        document.getElementById('cpId').value = editar ? boton.dataset.id : '0';
+        document.getElementById('cpNombre').value = editar ? boton.dataset.nombre : '';
+        const logo = editar ? boton.dataset.logo : '';
+        const img = document.getElementById('cpPreview');
+        img.hidden = !logo;
+        if (logo) img.src = logo;
+        document.getElementById('cpPlaceholder').hidden = !!logo;
+        cpModal.hidden = false;
+    }
+    function cerrarPlataforma() { cpModal.hidden = true; }
+    document.getElementById('cpImagen').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.size > 2097152) { alert('La imagen supera los 2 MB.'); this.value = ''; return; }
+        const img = document.getElementById('cpPreview');
+        img.src = URL.createObjectURL(file);
+        img.hidden = false;
+        document.getElementById('cpPlaceholder').hidden = true;
+    });
+    document.getElementById('cpFormulario').addEventListener('submit', function(e) {
+        if (document.getElementById('cpId').value === '0' && !document.getElementById('cpImagen').files.length) {
+            e.preventDefault(); alert('Selecciona una imagen para la nueva plataforma.');
+        }
+    });
+
+    const modal = document.getElementById('modalCuenta');
+    const formulario = document.getElementById('formCuenta');
+    function abrirModal() { modal.classList.add('abierto'); }
+    function cerrarModal() { modal.classList.remove('abierto'); }
+    function elegirPlataforma(boton) {
+        document.getElementById('Datos_Plataforma').value = boton.dataset.plataforma;
+        document.querySelectorAll('.selector-plataformas button').forEach(x => x.classList.remove('seleccionado'));
+        boton.classList.add('seleccionado');
+    }
+    function nuevaCuenta() {
+        formulario.reset();
+        document.getElementById('Datos_Id').value = '0';
+        document.getElementById('Datos_Clave').value = '';
+        document.getElementById('tituloModal').textContent = 'Registrar cuenta de streaming';
+        const primero = document.querySelector('.selector-plataformas button');
+        if (primero) elegirPlataforma(primero);
+        abrirModal();
+    }
+    function editarCuenta(boton) {
+        const d = boton.dataset;
+        document.getElementById('Datos_Id').value = d.id;
+        document.getElementById('Datos_Correo').value = d.correo;
+        document.getElementById('Datos_Clave').value = '';
+        document.getElementById('Datos_TipoCuenta').value = d.tipo;
+        document.getElementById('Datos_Plan').value = d.plan;
+        document.getElementById('Datos_Estado').value = d.estado;
+        document.getElementById('Datos_FechaVencimiento').value = d.fecha;
+        document.querySelectorAll('.selector-plataformas button').forEach(b => {
+            if (b.dataset.plataforma === d.plataforma) elegirPlataforma(b);
+        });
+        document.getElementById('tituloModal').textContent = 'Editar cuenta de streaming';
+        abrirModal();
+    }
+    formulario.addEventListener('submit', function (e) {
+        const id = document.getElementById('Datos_Id').value;
+        const plataforma = document.getElementById('Datos_Plataforma').value;
+        const correo = document.getElementById('Datos_Correo').value.trim();
+        const clave = document.getElementById('Datos_Clave').value;
+        if (!plataforma || !correo || (id === '0' && !clave.trim())) {
+            e.preventDefault();
+            alert('Selecciona plataforma y completa correo y contraseña (esta última es obligatoria al registrar).');
+        }
+    });
+    function abrirMenu() { document.getElementById('sidebar').classList.add('abierto'); document.getElementById('overlay').classList.add('visible'); }
+    function cerrarMenu() { document.getElementById('sidebar').classList.remove('abierto'); document.getElementById('overlay').classList.remove('visible'); }
+    function pendiente(nombre) { alert('El módulo ' + nombre + ' se desarrollará después.'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarSelectorEditarPlataforma(); cerrarPlataforma(); cerrarModal(); cerrarMenu(); } });
+</script>
+@if (Model.MostrarFormulario)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const nombrePlataforma = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Datos.Plataforma));
+            document.querySelectorAll('.selector-plataformas button').forEach(b => {
+                if (b.dataset.plataforma === nombrePlataforma) elegirPlataforma(b);
+            });
+            abrirModal();
+        });
+    </script>
+}
+<form id="csClaveToken" hidden method="post">@Html.AntiForgeryToken()</form>
+<div id="csClaveOverlay" class="cs-clave-overlay" hidden>
+  <section class="cs-clave-modal" role="dialog" aria-modal="true" aria-labelledby="csClaveTitulo">
+    <header class="cs-clave-head"><div class="cs-clave-titulo"><span class="cs-clave-candado">🔒</span><h2 id="csClaveTitulo">Clave de la cuenta</h2></div><button type="button" class="cs-clave-x" onclick="cerrarClaveCuenta()" aria-label="Cerrar">×</button></header>
+    <div class="cs-clave-contenido">
+      <div class="cs-clave-info"><img id="csClaveLogo" alt="" hidden/><div><strong id="csClavePlataforma"></strong><small id="csClaveCorreo"></small></div></div>
+      <label for="csClaveValor">Contraseña de la cuenta</label>
+      <div class="cs-clave-fila"><input id="csClaveValor" type="password" readonly autocomplete="off" spellcheck="false"/><button type="button" id="csClaveAlternar" onclick="alternarClaveCuenta()">◉ Mostrar</button><button type="button" id="csClaveCopiar" onclick="copiarClaveCuenta()">▢ Copiar</button></div>
+      <p id="csClaveMensaje" class="cs-clave-mensaje" role="status" aria-live="polite">Solo el administrador puede consultar la clave.</p>
+      <div class="cs-clave-pie"><button type="button" onclick="cerrarClaveCuenta()">Cerrar</button></div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  const capa=document.getElementById('csClaveOverlay');
+  capa.addEventListener('click',function(e){if(e.target===capa)cerrarClaveCuenta();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!capa.hidden)cerrarClaveCuenta();});
+})();
+let csClaveActual='';
+async function mostrarClaveCuenta(boton){
+  const capa=document.getElementById('csClaveOverlay');
+  const campo=document.getElementById('csClaveValor');
+  const mensaje=document.getElementById('csClaveMensaje');
+  csClaveActual='';campo.value='';campo.type='password';
+  document.getElementById('csClaveAlternar').textContent='◉ Mostrar';
+  document.getElementById('csClavePlataforma').textContent=boton.dataset.plataforma||'';
+  document.getElementById('csClaveCorreo').textContent=boton.dataset.correo||'';
+  const logo=document.getElementById('csClaveLogo');
+  logo.hidden=true;logo.removeAttribute('src');
+  if(boton.dataset.logo){logo.src=boton.dataset.logo;logo.hidden=false;}
+  mensaje.textContent='Consultando contraseña protegida...';capa.hidden=false;
+  try{
+    const data=new FormData();
+    data.append('id',boton.dataset.id);
+    data.append('__RequestVerificationToken',document.querySelector('#csClaveToken input[name="__RequestVerificationToken"]').value);
+    const r=await fetch('/CuentasStreaming?handler=VerClave',{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});
+    if(capa.hidden)return;
+    if(!r.ok){mensaje.textContent='No fue posible obtener la clave. Comprueba tu sesión e intenta otra vez.';return;}
+    const respuesta=await r.json();
+    if(!respuesta.ok){mensaje.textContent=respuesta.mensaje||'No hay una clave disponible.';return;}
+    csClaveActual=respuesta.clave||'';
+    campo.value=csClaveActual;
+    mensaje.textContent='Clave cargada. Pulsa Mostrar para verla o Copiar para usarla.';
+  }catch(_){mensaje.textContent='Error de conexión. Vuelve a intentar.';}
+}
+function cerrarClaveCuenta(){
+  document.getElementById('csClaveOverlay').hidden=true;
+  const campo=document.getElementById('csClaveValor');campo.value='';campo.type='password';csClaveActual='';
+  document.getElementById('csClaveLogo').removeAttribute('src');
+}
+function alternarClaveCuenta(){
+  const campo=document.getElementById('csClaveValor');
+  campo.type=campo.type==='password'?'text':'password';
+  document.getElementById('csClaveAlternar').textContent=campo.type==='password'?'◉ Mostrar':'◉ Ocultar';
+}
+async function copiarClaveCuenta(){
+  if(!csClaveActual)return;
+  const mensaje=document.getElementById('csClaveMensaje');
+  try{await navigator.clipboard.writeText(csClaveActual);mensaje.textContent='Clave copiada al portapapeles.';}
+  catch(_){mensaje.textContent='No se pudo copiar automáticamente. Pulsa Mostrar y copia el texto manualmente.';}
+}
+</script>
+</body>
+</html>

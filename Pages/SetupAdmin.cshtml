@@ -1,0 +1,155 @@
+﻿@page
+@model StreamingWeb.Pages.SetupAdminModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Crear Administrador - Streaming Control</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+                font-family: 'Segoe UI', Arial, sans-serif;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: linear-gradient(135deg, #080e20, #151d3d, #261351);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: white;
+            }
+
+            .login {
+                width: 100%;
+                max-width: 420px;
+                padding: 35px;
+                background: #101a30;
+                border: 1px solid #3559a7;
+                border-radius: 18px;
+                box-shadow: 0 15px 45px #0008;
+            }
+
+            h2 {
+                text-align: center;
+                color: #56a6ff;
+                margin-bottom: 10px;
+            }
+
+            .subtitulo {
+                text-align: center;
+                color: #b3bfd7;
+                margin-bottom: 30px;
+            }
+
+            label {
+                display: block;
+                margin-top: 18px;
+                margin-bottom: 8px;
+                font-weight: 600;
+            }
+
+            input {
+                width: 100%;
+                padding: 13px;
+                border-radius: 9px;
+                border: 1px solid #435879;
+                background: #0a1225;
+                color: white;
+                font-size: 14px;
+            }
+
+                input:focus {
+                    outline: none;
+                    border-color: #3b9cff;
+                }
+
+            button {
+                width: 100%;
+                margin-top: 25px;
+                padding: 14px;
+                border: none;
+                border-radius: 10px;
+                background: linear-gradient(90deg, #087eff, #6238f0);
+                color: white;
+                font-size: 16px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .mensaje {
+                margin-top: 20px;
+                padding: 12px;
+                border: 1px solid #4885d4;
+                background: #142b4c;
+                border-radius: 9px;
+                color: #d5e7ff;
+                font-size: 13px;
+            }
+
+            .pie {
+                text-align: center;
+                margin-top: 25px;
+                font-size: 12px;
+                color: #94a5c3;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="login">
+        <h2>Streaming Control</h2>
+
+        <p class="subtitulo">
+            Crear cuenta de administrador
+        </p>
+
+        <form method="post">
+
+            <label>Usuario</label>
+            <input type="text" value="admin" readonly />
+
+            <label>Rol</label>
+            <input type="text" value="Administrador" readonly />
+
+            <label>Contraseña</label>
+            <input asp-for="Password"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required />
+
+            <label>Confirmar contraseña</label>
+            <input asp-for="ConfirmPassword"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required />
+
+            <button type="submit">
+                Crear administrador
+            </button>
+
+            @if (!string.IsNullOrEmpty(Model.Mensaje))
+            {
+                <div class="mensaje">
+                    @Model.Mensaje
+                </div>
+            }
+
+        </form>
+
+        <p class="pie">
+            © 2026 Streaming Control
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,581 @@
+﻿@page
+@model StreamingWeb.Pages.LoginModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Streaming Control - Iniciar sesión</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: 'Segoe UI', Arial, sans-serif;
+                color: #f8fafc;
+                background: #080d1e;
+            }
+
+            .fondo {
+                position: fixed;
+                inset: 0;
+                overflow: hidden;
+                z-index: -1;
+                background:
+                    radial-gradient(circle at 80% 20%, #4325a655, transparent 40%),
+                    radial-gradient(circle at 15% 85%, #0068ff55, transparent 42%),
+                    linear-gradient(135deg, #070b19, #101b3b, #080c1b);
+            }
+
+            .posters {
+                position: absolute;
+                inset: -80px;
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                grid-auto-rows: 220px;
+                gap: 15px;
+                transform: rotate(-10deg) scale(1.12);
+                opacity: .25;
+                filter: blur(3px);
+            }
+
+            .poster {
+                border-radius: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                font-size: 29px;
+                font-weight: 800;
+                letter-spacing: 2px;
+                background: linear-gradient(145deg, #172c63, #070d1c);
+                border: 1px solid #ffffff22;
+            }
+
+            .poster:nth-child(3n) {
+                background: linear-gradient(145deg, #601c70, #16132c);
+            }
+
+            .poster:nth-child(4n) {
+                background: linear-gradient(145deg, #204d76, #080b20);
+            }
+
+            .contenedor {
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 35px 15px;
+            }
+
+            .login, .normas {
+                border: 1px solid #3766e080;
+                background: rgba(9, 17, 38, .94);
+                box-shadow: 0 20px 60px #0009;
+                backdrop-filter: blur(18px);
+                border-radius: 22px;
+            }
+
+            .login {
+                width: 100%;
+                max-width: 480px;
+                padding: 36px;
+                border: 1px solid #3766e080;
+                background: rgba(9, 17, 38, .94);
+                box-shadow: 0 20px 60px #0009;
+                backdrop-filter: blur(18px);
+                border-radius: 22px;
+            }
+
+            .marca {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .marca-icono {
+                background: linear-gradient(135deg, #168eff, #5832ef);
+                width: 55px;
+                height: 55px;
+                border-radius: 13px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                box-shadow: 0 5px 20px #156bff60;
+            }
+
+            .marca-icono svg {
+                width: 31px;
+                height: 31px;
+            }
+
+            .marca h1 {
+                margin: 0;
+                font-size: 29px;
+                letter-spacing: -.8px;
+            }
+
+            .marca h1 span {
+                color: #36a6ff;
+            }
+
+            .subtitulo {
+                color: #aebbd7;
+                text-align: center;
+                margin: 12px 0 26px;
+                font-size: 14px;
+            }
+
+            .plataformas {
+                display: flex;
+                gap: 9px;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 27px;
+            }
+
+            .plataforma {
+                height: 43px;
+                min-width: 49px;
+                padding: 0 9px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 800;
+                border: 1px solid #ffffff25;
+                box-shadow: 0 5px 15px #0006;
+            }
+
+            .netflix {
+                color: #ff3148;
+                background: #090909;
+                font-size: 28px;
+            }
+
+            .prime {
+                background: #087cbf;
+            }
+
+            .disney {
+                background: #0b285a;
+                font-style: italic;
+            }
+
+            .youtube {
+                background: #ec2334;
+                font-size: 23px;
+            }
+
+            .spotify {
+                background: #098a4d;
+                font-size: 21px;
+            }
+
+            .hbo {
+                background: #462096;
+            }
+
+            .linea {
+                border: none;
+                height: 1px;
+                background: #ffffff26;
+                margin-bottom: 26px;
+            }
+
+            h2 {
+                text-align: center;
+                font-size: 25px;
+                margin: 0 0 9px;
+            }
+
+            .texto-ayuda {
+                color: #a7b6d4;
+                text-align: center;
+                font-size: 14px;
+                margin-bottom: 27px;
+            }
+
+            .campo {
+                margin-bottom: 19px;
+            }
+
+            .campo label {
+                display: block;
+                font-size: 14px;
+                font-weight: 650;
+                margin-bottom: 9px;
+            }
+
+            .entrada {
+                display: flex;
+                align-items: center;
+                background: #101a30;
+                border: 1px solid #415273;
+                border-radius: 10px;
+                padding: 0 12px;
+            }
+
+            .entrada:focus-within {
+                border-color: #3a9dff;
+                box-shadow: 0 0 0 3px #147bff20;
+            }
+
+            .entrada svg {
+                width: 20px;
+                height: 20px;
+                color: #8497bf;
+                flex-shrink: 0;
+            }
+
+            .entrada input {
+                width: 100%;
+                min-width: 0;
+                height: 49px;
+                background: none;
+                border: none;
+                outline: none;
+                color: #fff;
+                padding: 0 11px;
+                font-size: 14px;
+            }
+
+            .entrada input::placeholder {
+                color: #8190b0;
+            }
+
+            .mostrar {
+                border: none;
+                background: transparent;
+                color: #a8b7d6;
+                cursor: pointer;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            .opciones {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin: 20px 0 23px;
+                font-size: 13px;
+            }
+
+            .opciones label {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                color: #d7e0f4;
+            }
+
+            .opciones input {
+                accent-color: #247aff;
+            }
+
+            .opciones a {
+                color: #39aeff;
+                text-decoration: none;
+            }
+
+            .boton {
+                width: 100%;
+                border: none;
+                border-radius: 11px;
+                padding: 15px;
+                font-size: 16px;
+                font-weight: 700;
+                color: white;
+                background: linear-gradient(100deg, #087eff, #5735ee);
+                cursor: pointer;
+                transition: .2s;
+            }
+
+            .boton:hover {
+                filter: brightness(1.15);
+                transform: translateY(-1px);
+            }
+
+            .mensaje {
+                background: #152b4d;
+                border: 1px solid #3979d1;
+                color: #c9e5ff;
+                padding: 12px;
+                border-radius: 9px;
+                margin: 15px 0;
+                font-size: 13px;
+                text-align: center;
+            }
+
+            .pie {
+                margin: 28px 0 0;
+                text-align: center;
+                color: #92a1bf;
+                font-size: 12px;
+            }
+
+            .normas {
+                width: 100%;
+                max-width: 590px;
+                overflow: hidden;
+            }
+
+            .normas-header {
+                padding: 23px 27px;
+                background: linear-gradient(100deg, #152b82, #45238b);
+            }
+
+            .normas-header h2 {
+                margin: 0;
+                text-align: left;
+                font-size: 23px;
+            }
+
+            .normas-header p {
+                margin: 7px 0 0;
+                color: #d2d9ff;
+                font-size: 14px;
+            }
+
+            .normas-body {
+                padding: 18px 25px 23px;
+            }
+
+            .norma {
+                display: flex;
+                gap: 15px;
+                align-items: flex-start;
+                padding: 14px 0;
+                border-bottom: 1px solid #ffffff16;
+            }
+
+            .norma:last-of-type {
+                border-bottom: 0;
+            }
+
+            .circulo {
+                flex-shrink: 0;
+                width: 43px;
+                height: 43px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 17px;
+                color: white;
+            }
+
+            .azul { background: #2278f6; }
+            .verde { background: #11b976; }
+            .naranja { background: #f68619; }
+            .rojo { background: #e93747; }
+            .morado { background: #7339f5; }
+            .gris { background: #435574; }
+
+            .norma h3 {
+                margin: 0 0 5px;
+                font-size: 15px;
+            }
+
+            .norma p {
+                margin: 0;
+                color: #b8c6df;
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .aviso {
+                background: #153263;
+                border: 1px solid #2759ae;
+                color: #b9ddff;
+                border-radius: 10px;
+                padding: 14px;
+                margin-top: 15px;
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            @@media (max-width: 900px) {
+                .contenedor {
+                    flex-direction: column;
+                    padding: 22px 15px;
+                }
+
+                .login, .normas {
+                    max-width: 540px;
+                }
+            }
+
+            @@media (max-width: 500px) {
+                .login {
+                    padding: 25px 20px;
+                }
+
+                .marca h1 {
+                    font-size: 23px;
+                }
+
+                .normas-header h2 {
+                    font-size: 19px;
+                }
+
+                .opciones {
+                    flex-wrap: wrap;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <div class="fondo">
+        <div class="posters">
+            <div class="poster">CINE</div>
+            <div class="poster">SERIES</div>
+            <div class="poster">STREAM</div>
+            <div class="poster">MÚSICA</div>
+            <div class="poster">TV</div>
+            <div class="poster">PLAY</div>
+            <div class="poster">PREMIUM</div>
+            <div class="poster">PELÍCULAS</div>
+            <div class="poster">ONLINE</div>
+            <div class="poster">VIDEO</div>
+            <div class="poster">ENTRETENIMIENTO</div>
+            <div class="poster">STREAMING</div>
+            <div class="poster">SERIES</div>
+            <div class="poster">CINE</div>
+            <div class="poster">PLAY</div>
+        </div>
+    </div>
+
+    <main class="contenedor">
+
+        <section class="login">
+
+            <div class="marca">
+                <div class="marca-icono">
+                    <svg viewBox="0 0 24 24" fill="white"
+                         aria-hidden="true">
+                        <path d="M7 3.8a1 1 0 0 1 1.5-.86l12 8.2a1 1 0 0 1 0 1.72l-12 8.2A1 1 0 0 1 7 20.2z" />
+                    </svg>
+                </div>
+
+                <h1>Streaming <span>Control</span></h1>
+            </div>
+
+            <p class="subtitulo">
+                Sistema de administración de cuentas
+            </p>
+
+            <div class="plataformas">
+                <div class="plataforma netflix">N</div>
+                <div class="plataforma prime">prime<br />video</div>
+                <div class="plataforma disney">Disney+</div>
+                <div class="plataforma youtube">▶</div>
+                <div class="plataforma spotify">♫</div>
+                <div class="plataforma hbo">HBO<br />max</div>
+            </div>
+
+            <hr class="linea" />
+
+            <h2>Iniciar sesión</h2>
+
+            <p class="texto-ayuda">
+                Ingresa tu usuario y contraseña para acceder al sistema.
+            </p>
+
+            <form method="post">
+
+                <div class="campo">
+                    <label for="Usuario">Usuario</label>
+                    <div class="entrada">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="7" r="4" />
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2z" />
+                        </svg>
+                        <input asp-for="Usuario"
+                               id="Usuario"
+                               placeholder="Ingrese su usuario"
+                               autocomplete="username"
+                               maxlength="100"
+                               required />
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="Clave">Contraseña</label>
+                    <div class="entrada">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8 0V7a3 3 0 0 1 6 0v2z" />
+                        </svg>
+                        <input asp-for="Clave"
+                               id="Clave"
+                               type="password"
+                               placeholder="Ingrese su contraseña"
+                               autocomplete="current-password"
+                               required />
+                        <button type="button"
+                                class="mostrar"
+                                onclick="mostrarClave()"
+                                id="btnMostrar">
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="opciones">
+                    <label>
+                        <input asp-for="RecordarSesion" type="checkbox" />
+                        Recordar sesión
+                    </label>
+
+                    <a href="#" onclick="return false;">
+                        ¿Olvidó su contraseña?
+                    </a>
+                </div>
+
+                <button type="submit" class="boton">
+                    ➜ &nbsp; Iniciar sesión
+                </button>
+
+                @if (!string.IsNullOrEmpty(Model.Mensaje))
+                {
+                    <div class="mensaje" role="status">
+                        @Model.Mensaje
+                    </div>
+                }
+
+            </form>
+
+            <p class="pie">
+                © 2026 Streaming Control. Todos los derechos reservados.
+            </p>
+        </section>
+    <script>
+            function mostrarClave() {
+                const campo = document.getElementById("Clave");
+                const boton = document.getElementById("btnMostrar");
+
+                if (campo.type === "password") {
+                    campo.type = "text";
+                    boton.textContent = "Ocultar";
+                } else {
+                    campo.type = "password";
+                    boton.textContent = "Mostrar";
+                }
+            }
+    </script>
+</body>
+</html>

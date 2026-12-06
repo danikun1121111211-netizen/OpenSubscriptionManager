@@ -1,0 +1,155 @@
+*{box-sizing:border-box}body{background:#061329;color:#f5f9ff;font-family:'Segoe UI',Arial,sans-serif}.ventas-pagina{min-height:calc(100vh - 90px);padding:26px}.ventas-barra{display:flex;justify-content:space-between;align-items:center;gap:16px}.ventas-barra h1{font-size:30px;margin:0}.ventas-barra p{color:#a6bee1;margin:4px 0}.ventas-primario,.vm-guardar{background:linear-gradient(120deg,#098cff,#1953f7);border:1px solid #198cff;color:#fff;border-radius:9px;padding:13px 20px;font-weight:750;cursor:pointer;box-shadow:0 0 16px #116fff40}.ventas-aviso{margin-top:22px;padding:13px 16px;max-width:700px;background:#0c2442;border:1px solid #25558a;border-radius:9px;color:#9fbce0;font-size:13px}.ventas-overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:12px;z-index:500}.ventas-overlay.abierto{display:flex}.ventas-modal{width:min(960px,98vw);max-height:96vh;overflow:auto;background:linear-gradient(150deg,#0b284b,#071a34 75%);border:1px solid #1979e9;border-radius:15px;box-shadow:0 25px 75px #000b;color:#eff6ff}.vm-cabecera{display:flex;align-items:center;justify-content:space-between;padding:18px 24px 16px;border-bottom:1px solid #23466d}.vm-titulo{display:flex;align-items:center;gap:13px}.vm-emblema{width:49px;height:49px;border-radius:12px;background:linear-gradient(140deg,#17569b,#10315e);display:grid;place-items:center;font-size:25px}.vm-cabecera h2{margin:0;font-size:23px;line-height:1.2}.vm-cabecera p{margin:4px 0 0;color:#a9c3e7;font-size:13px}.vm-cerrar{font-size:28px;border:0;background:transparent;color:#abc6e8;cursor:pointer}.vm-cuerpo{padding:17px 24px 19px}.vm-grid-principal{display:grid;grid-template-columns:1fr 1fr .85fr;gap:17px 16px}.vm-campo{min-width:0}.vm-campo label{display:block;font-size:12px;font-weight:700;margin-bottom:9px;color:#bcd9fc}.vm-campo label b{color:#ff6984}.vm-campo label small{font-weight:400;color:#9cb8d9}.vm-campo input,.vm-campo select,.vm-valor-plataforma{width:100%;height:43px;border:1px solid #2b5c99;background:#10294b;color:#fff;border-radius:8px;padding:0 12px;font-size:13px;min-width:0;outline:none;color-scheme:dark}.vm-campo input:focus,.vm-campo select:focus{border-color:#26a3ff;box-shadow:0 0 0 2px #157feb30}.vm-campo input::placeholder{color:#88a7ca}.vm-valor-plataforma{display:flex;align-items:center;color:#cce6ff;font-weight:650}.vm-contacto{min-width:0;background:#0a2342;border:1px solid #1c4c80;border-radius:10px;padding:14px;min-height:141px}.vm-contacto-dato{font-size:12px;color:#b8d7f7;margin:4px 0 11px;overflow-wrap:anywhere}.vm-contacto-botones{display:flex;gap:9px;margin-top:13px}.vm-contacto-botones a{flex:1;text-decoration:none;text-align:center;border-radius:8px;padding:11px 3px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}.vm-whatsapp{background:linear-gradient(120deg,#0dc864,#057b43);border:1px solid #16c975}.vm-telegram{background:linear-gradient(120deg,#179efa,#1360e9);border:1px solid #1b99f6}.vm-contacto-botones a.inactivo{opacity:.38;pointer-events:none}.vm-derecha{grid-column:2/4;display:grid;gap:17px}.vm-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.vm-monedas{height:43px;display:flex;gap:0;border:1px solid #315d90;border-radius:8px;overflow:hidden}.vm-monedas button{min-width:0;flex:1;background:#0e2341;border:0;color:#c7dbf4;cursor:pointer;font-weight:700;font-size:12px}.vm-monedas button.activo{background:linear-gradient(110deg,#108dff,#1853ed);color:#fff}.vm-importe{display:flex;align-items:center;height:43px;border-radius:8px;border:1px solid #2b5c99;background:#10294b;overflow:hidden}.vm-importe span{min-width:43px;text-align:center;border-right:1px solid #27517d;font-weight:700}.vm-importe input{border:0;border-radius:0;height:100%;padding:0 9px;background:transparent}.vm-fila-fechas,.vm-fila-final{grid-column:1/4}.vm-fila-final{display:grid;grid-template-columns:1fr 2fr;gap:16px}.vm-resumen{margin-top:17px;border:1px solid #2261a6;background:linear-gradient(150deg,#0b2952,#091c3a);padding:15px;border-radius:11px}.vm-resumen>header{display:flex;gap:10px;align-items:center;margin-bottom:13px}.vm-calc-icono{width:39px;height:39px;border-radius:8px;background:#123d70;display:grid;place-items:center;color:#41a5ff;font-size:25px}.vm-resumen h3{margin:0;font-size:16px}.vm-resumen p{margin:2px 0 0;color:#9ebcde;font-size:11px}.vm-resumen-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.vm-mini{min-height:73px;min-width:0;border:1px solid #27558c;border-radius:9px;padding:11px 10px}.vm-mini span{display:block;font-size:11px;color:#c2dafa;white-space:nowrap}.vm-mini strong{display:block;margin-top:10px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vm-mini.azul{background:#0b3263}.vm-mini.verde{background:#053e34;border-color:#14675a}.vm-mini.verde strong{color:#31e3a3}.vm-mini.dorado{background:#292719;border-color:#5b5021}.vm-mini.dorado strong{color:#f5bf39}.vm-mini.morado{background:#362052;border-color:#65418b}.vm-mini.morado strong{color:#e5a2ff}.vm-acciones{display:flex;gap:11px;justify-content:flex-end;margin-top:16px}.vm-acciones button{min-width:120px;height:42px;font-size:13px}.vm-cancelar{background:#193859;border:1px solid #3b679a;color:white;border-radius:8px;cursor:pointer}.vm-guardar:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}@media(max-width:830px){.vm-grid-principal{grid-template-columns:1fr 1fr}.vm-derecha{grid-column:1/3}.vm-fila-fechas,.vm-fila-final{grid-column:1/3}.vm-resumen-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:550px){.vm-modal{max-height:100vh}.vm-grid-principal{grid-template-columns:1fr}.vm-derecha,.vm-fila-fechas,.vm-fila-final{grid-column:1}.vm-tres,.vm-fila-final{grid-template-columns:1fr}.vm-resumen-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vm-cuerpo{padding:15px}.vm-cabecera{padding:15px}}
+
+/* ICONOS DEL FORMULARIO - SIN FUENTES EXTERNAS */
+.vm-contacto-botones a {display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.vm-contacto-botones svg{display:block;width:23px;height:23px;flex-shrink:0}
+.vm-whatsapp svg,.vm-telegram svg{color:#fff}
+.vm-valor-plataforma{display:flex!important;align-items:center;gap:12px;min-width:0}
+.vm-plataforma-logo{width:35px;height:35px;object-fit:contain;flex-shrink:0;border-radius:7px}
+.vm-plataforma-logo[hidden]{display:none!important}
+#plataformaNombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* VENTANA EMERGENTE PARA ELEGIR UNA CUENTA */
+.vm-cuenta-abrir{width:100%;height:43px;border:1px solid #2b5c99;background:#10294b;border-radius:8px;color:#eff6ff;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:0 13px;cursor:pointer;font-size:13px}
+.vm-cuenta-abrir:hover,.vm-cuenta-abrir:focus-visible{border-color:#29a0ff;box-shadow:0 0 0 2px #1590ff35;outline:none}
+#cuentaSeleccionadaTexto{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vc-overlay{position:fixed;inset:0;z-index:1100;background:#020918c9;display:none;align-items:center;justify-content:center;padding:18px}
+.vc-overlay.abierto{display:flex}
+.vc-dialogo{width:min(870px,97vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#082648,#061a33);border:1px solid #168afa;border-radius:14px;color:#f1f7ff;box-shadow:0 28px 80px #000b}
+.vc-cabecera{padding:18px 20px;border-bottom:1px solid #244f81;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.vc-encabezado{display:flex;align-items:center;gap:12px}.vc-icono{width:46px;height:46px;border-radius:10px;background:#10447c;display:grid;place-items:center;font-size:25px}
+.vc-cabecera h2{font-size:21px;margin:0}.vc-cabecera p{font-size:13px;margin:5px 0 0;color:#a9c7e8}.vc-cerrar{background:none;border:0;color:#c5ddf8;font-size:30px;cursor:pointer}
+.vc-contenido{padding:16px 20px}.vc-busqueda-label{display:block;font-size:12px;color:#b9d9f7;margin-bottom:6px}.vc-busqueda{width:100%;padding:12px 14px;background:#102d53;color:#fff;border:1px solid #33649f;border-radius:8px;outline:none}.vc-busqueda:focus{border-color:#279efa}.vc-busqueda::placeholder{color:#9ab4d5}
+.vc-tabla-scroll{overflow-x:auto;margin-top:14px}.vc-tabla{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:12px}.vc-tabla th{padding:7px 10px;color:#c2d7f4;text-align:left;white-space:nowrap}.vc-tabla td{padding:11px 10px;background:#103158;border-top:1px solid #1c4d82;border-bottom:1px solid #1c4d82;white-space:nowrap}.vc-tabla td:first-child{border-left:1px solid #1c4d82;border-radius:7px 0 0 7px}.vc-tabla td:last-child{border-right:1px solid #1c4d82;border-radius:0 7px 7px 0}.vc-tabla tbody tr{cursor:pointer}.vc-tabla tbody tr:hover td,.vc-tabla tbody tr.elegida td{background:#134578;border-color:#268cf4}.vc-radio{font-size:20px;color:#83c5ff}.vc-plataforma{font-weight:700;display:flex;align-items:center;gap:9px}.vc-logo{height:26px;width:26px;object-fit:contain;border-radius:5px}.vc-logo[hidden]{display:none}.vc-activa,.vc-inactiva{display:inline-block;border-radius:6px;padding:5px 9px;background:#076c46;color:#e4fff1;font-weight:700}.vc-inactiva{background:#77451f;color:#fff0d9}.vc-vacio{padding:22px;text-align:center;color:#b9d4f4}.vc-vacio[hidden]{display:none}
+.vc-pie-lista{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#b3d1f4;margin-top:12px}.vc-paginas{display:flex;align-items:center;gap:12px}.vc-paginas button{border:1px solid #285b96;background:#113761;color:#fff;border-radius:7px;padding:7px 13px;cursor:pointer}.vc-paginas button:disabled{opacity:.45;cursor:not-allowed}.vc-nota{font-size:12px;line-height:1.5;color:#adc8e7;margin:14px 0 0}.vc-nota[hidden]{display:none}
+.vc-acciones{border-top:1px solid #244f81;padding:15px 20px;display:flex;justify-content:flex-end;gap:12px}.vc-acciones button{height:42px;padding:0 18px;border-radius:8px;color:#fff;cursor:pointer}.vc-cancelar{background:#243e60;border:1px solid #4772a6}.vc-confirmar{background:linear-gradient(110deg,#0994fa,#1556ed);border:1px solid #287eff;font-weight:700}.vc-confirmar:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.vc-cabecera{padding:14px}.vc-cabecera h2{font-size:17px}.vc-contenido{padding:12px}.vc-tabla{min-width:690px}.vc-acciones{padding:12px}}
+
+/* Cupos de perfiles en el selector emergente */
+.vc-cupos{font-weight:800;color:#40e6a4!important}
+.vc-perfiles{white-space:nowrap}
+.vc-persona{position:relative;display:inline-block;width:20px;height:24px;margin-right:4px;color:#129bff;vertical-align:middle}
+.vc-persona::before{content:"";position:absolute;left:7px;top:1px;width:8px;height:8px;border-radius:50%;background:currentColor}
+.vc-persona::after{content:"";position:absolute;left:3px;top:11px;width:16px;height:11px;border-radius:8px 8px 3px 3px;background:currentColor}
+.vc-persona.libre{color:#8ea6c5;opacity:.48}
+.vc-tabla{min-width:790px}
+
+.ventas-alerta-exito,.ventas-alerta-error{margin:12px 0;padding:12px 15px;border-radius:9px;font-size:13px}
+.ventas-alerta-exito{color:#a3f7c5;background:#0a3b30;border:1px solid #167a57}
+.ventas-alerta-error{color:#ffd4d4;background:#4d1b2b;border:1px solid #b84c6c}
+.ventas-alerta-error[hidden]{display:none}
+
+/* REGISTRAR VENTA: botones visibles al 100 % de zoom.
+   Clases reales del formulario: vm-cabecera, vm-cuerpo, vm-acciones. */
+#modalVenta.ventas-overlay {
+    padding: 8px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+#modalVenta .ventas-modal {
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(98vw, 1180px) !important;
+    max-width: 1180px !important;
+    height: auto !important;
+    max-height: calc(100vh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow: hidden !important;
+}
+#modalVenta .vm-cabecera {
+    flex: 0 0 auto !important;
+    padding: 10px 18px !important;
+}
+#modalVenta .vm-cabecera h2 { font-size: 20px !important; }
+#modalVenta .vm-emblema { width: 41px !important; height: 41px !important; }
+#modalVenta form.vm-cuerpo {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 10px 18px 0 !important;
+}
+#modalVenta .vm-grid-principal { gap: 10px 14px !important; }
+#modalVenta .vm-derecha { gap: 10px !important; }
+#modalVenta .vm-tres { gap: 10px !important; }
+#modalVenta .vm-campo label { margin-bottom: 5px !important; }
+#modalVenta .vm-campo input,
+#modalVenta .vm-campo select,
+#modalVenta .vm-valor-plataforma,
+#modalVenta .vm-cuenta-abrir,
+#modalVenta .vm-monedas,
+#modalVenta .vm-importe { height: 38px !important; min-height: 38px !important; }
+#modalVenta .vm-contacto { padding: 10px !important; min-height: 116px !important; }
+#modalVenta .vm-contacto-dato { margin: 3px 0 6px !important; }
+#modalVenta .vm-contacto-botones { margin-top: 7px !important; }
+#modalVenta .vm-contacto-botones a { padding: 7px 3px !important; }
+#modalVenta .vm-resumen { margin-top: 10px !important; padding: 10px !important; }
+#modalVenta .vm-resumen > header { margin-bottom: 8px !important; }
+#modalVenta .vm-mini { min-height: 62px !important; padding: 8px !important; }
+#modalVenta .vm-mini strong { margin-top: 6px !important; font-size: 16px !important; }
+#modalVenta .vm-acciones {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 5 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    margin: 10px -18px 0 !important;
+    padding: 10px 18px !important;
+    background: #071b37 !important;
+    border-top: 1px solid #234b79 !important;
+    box-shadow: 0 -5px 18px #03112588 !important;
+}
+#modalVenta .vm-acciones button { height: 38px !important; }
+@media (max-width: 830px) {
+    #modalVenta .ventas-modal { width: 99vw !important; }
+    #modalVenta form.vm-cuerpo { padding: 10px !important; }
+    #modalVenta .vm-acciones { margin-left: -10px !important; margin-right: -10px !important; }
+}
+
+
+/* CORRECCIÓN DEFINITIVA: el formulario tiene su propia zona desplazable
+   y los botones quedan fuera de ella, siempre visibles. */
+#modalVenta.ventas-overlay:not(.abierto) { display: none !important; }
+#modalVenta.ventas-overlay.abierto { display: flex !important; }
+#modalVenta .ventas-modal {
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(98vw, 1180px) !important;
+    max-height: calc(100dvh - 18px) !important;
+    height: min(820px, calc(100dvh - 18px)) !important;
+    overflow: hidden !important;
+}
+#modalVenta .vm-cabecera { flex: 0 0 auto !important; }
+#modalVenta form.vm-cuerpo {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+}
+#modalVenta .vm-form-scroll {
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 10px 18px 12px !important;
+}
+#modalVenta .vm-acciones {
+    position: static !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 10px 18px !important;
+    background: #071b37 !important;
+    border-top: 1px solid #234b79 !important;
+    box-shadow: 0 -5px 18px #03112588 !important;
+}
+@media (max-width: 830px) {
+    #modalVenta .vm-form-scroll { padding: 10px !important; }
+    #modalVenta .vm-acciones { padding: 10px !important; }
+}

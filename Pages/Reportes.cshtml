@@ -1,0 +1,142 @@
+@page
+@model StreamingWeb.Pages.ReportesModel
+
+@await Html.PartialAsync("_AlertaNoRenovarGlobal")
+
+@using System.Globalization
+@{
+    Layout = null;
+    ViewData["Title"] = "Reportes inteligentes";
+    var meses = Model.Meses.ToList();
+    var maxMes = Math.Max(1m, meses.Count == 0 ? 0 : meses.Max(m => m.Soles));
+    var top = Model.Uso.OrderByDescending(x => x.Soles).Take(6).ToList();
+    var totalTop = top.Sum(x => x.Soles);
+    int libres = Math.Max(0, Model.Cupos - Model.CuposOcupados);
+    double usadoPorcentaje = Model.Cupos == 0 ? 0 : (double)Model.CuposOcupados / Model.Cupos * 100;
+    double librePorcentaje = Model.Cupos == 0 ? 0 : (double)libres / Model.Cupos * 100;
+    string Logo(string plataforma) {
+        string key = plataforma.ToLowerInvariant();
+        string dominio = key.Contains("netflix") ? "netflix.com" : key.Contains("disney") ? "disneyplus.com" :
+            key.Contains("prime") ? "primevideo.com" : key.Contains("spotify") ? "spotify.com" :
+            key.Contains("hbo") || key.Contains("max") ? "max.com" : key.Contains("chatgpt") ? "chatgpt.com" :
+            key.Contains("crunchy") ? "crunchyroll.com" : key.Contains("apple") ? "tv.apple.com" :
+            key.Contains("paramount") ? "paramountplus.com" : key.Contains("movistar") ? "movistar.com" :
+            key.Contains("deezer") ? "deezer.com" : key.Contains("tidal") ? "tidal.com" :
+            key.Contains("drive") ? "drive.google.com" : "";
+        return dominio.Length == 0 ? "" : "https://www.google.com/s2/favicons?domain=" + dominio + "&sz=64";
+    }
+    // SVG line with actual monthly PEN amounts. Fixed coordinate system scales automatically.
+    var puntos = meses.Select((m,i) => new {
+        X = 42.0 + i * (580.0 / Math.Max(1, meses.Count-1)),
+        Y = 220.0 - (double)(m.Soles / maxMes) * 185.0,
+        Mes = m
+    }).ToList();
+    string linea = string.Join(" ", puntos.Select(p => p.X.ToString("0.0", CultureInfo.InvariantCulture) + "," + p.Y.ToString("0.0",CultureInfo.InvariantCulture)));
+    string area = puntos.Count == 0 ? "" : "42,220 " + linea + " 622,220";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <title>Reportes inteligentes - Streaming Control</title>
+ <link rel="stylesheet" href="~/css/reportes.css" asp-append-version="true"/>
+</head>
+<body>
+<div class="ri-app">
+ <aside class="ri-sidebar">
+  <div class="ri-logo"><span class="ri-brandmark">▶</span><span>Streaming <strong>Control</strong></span></div>
+  <nav class="ri-nav">
+   <a asp-page="/Panel"><span>▥</span> Inicio</a>
+   <a asp-page="/Clientes"><span>♧</span> Clientes</a>
+   <a asp-page="/CuentasStreaming"><span>▣</span> Cuentas Streaming</a>
+   <a asp-page="/HistorialVentas"><span>▤</span> Registro de ventas</a>
+   <a asp-page="/Reportes" class="ri-active"><span>▥</span> Reportes</a>
+  </nav>
+  <div class="ri-nav-divider"></div>
+  <div class="ri-pending">♙ &nbsp; Usuarios <small>Próximamente</small></div>
+  <div class="ri-signout"><a asp-area="Identity" asp-page="/Account/Logout">↪ Cerrar sesión</a></div>
+ </aside>
+ <main class="ri-main">
+  <header class="ri-heading">
+   <div class="ri-titlegroup"><div class="ri-titleicon">▤</div><div><h1>Reportes inteligentes</h1><p>Analiza el rendimiento de tu negocio con reportes dinámicos y visuales</p></div></div>
+   <div class="ri-updated">▦ <span><small>Última actualización</small><strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong></span></div>
+  </header>
+  <form method="get" class="ri-box ri-filters">
+   <div class="ri-sectionhead"><span class="ri-small-icon">⚲</span><div><h2>Filtros del reporte</h2><p>Selecciona los criterios para generar tu reporte</p></div></div>
+   <div class="ri-controls">
+    <label>Vista<select name="Vista"><option value="General" selected="@(Model.Vista == "General")">General</option><option value="Ventas" selected="@(Model.Vista == "Ventas")">Ventas</option><option value="Cuentas" selected="@(Model.Vista == "Cuentas")">Cuentas</option></select></label>
+    <label>Plataforma<select name="Plataforma"><option value="">Todas</option>@foreach(var p in Model.Plataformas){<option value="@p" selected="@(p == Model.Plataforma)">@p</option>}</select></label>
+    <label>Estado<select name="Estado"><option value="">Todos</option>@foreach(var e in new[]{"Activa","Vencida","Cancelada","Suspendida"}){<option value="@e" selected="@(Model.Estado == e)">@e</option>}</select></label>
+    <label>Plan<select name="Plan"><option value="">Todos</option><option value="Premium" selected="@(Model.Plan == "Premium")">Premium</option><option value="Standard" selected="@(Model.Plan == "Standard")">Standard</option></select></label>
+    <label>Cliente<select name="ClienteId"><option value="">Todos</option>@foreach(var c in Model.Clientes){<option value="@c.Id" selected="@(Model.ClienteId == c.Id)">@c.Nombre</option>}</select></label>
+    <label>Período<select name="Periodo"><option value="7" selected="@(Model.Periodo == "7")">Últimos 7 días</option><option value="30" selected="@(Model.Periodo == "30")">Últimos 30 días</option><option value="90" selected="@(Model.Periodo == "90")">Últimos 90 días</option><option value="180" selected="@(Model.Periodo == "180")">Últimos 6 meses</option><option value="365" selected="@(Model.Periodo == "365")">Último año</option><option value="Todos" selected="@(Model.Periodo == "Todos")">Todo el historial</option></select></label>
+    <label>Año del gráfico<select name="AnioGrafico">@for (int anio = DateTime.Today.Year + 1; anio >= 2020; anio--) {<option value="@anio" selected="@(Model.AnioGrafico == anio)">@anio</option>}</select></label>
+    <button class="ri-primary" type="submit">⌕ &nbsp;Aplicar filtros</button><a class="ri-secondary" asp-page="/Reportes">⟳ &nbsp;Restablecer</a>
+   </div>
+  </form>
+  @if(Model.Vista == "General" || Model.Vista == "Cuentas") {
+   <section class="ri-summary">
+    <article class="ri-box ri-general">
+     <div class="ri-sectionhead"><span class="ri-tile blue">♧</span><div><h2>Resumen general</h2><p>Visión general de las cuentas seleccionadas</p></div></div>
+     <div class="ri-statgrid"><div><span>Clientes</span><strong>@Model.TotalClientes</strong></div><div><span>Cuentas totales</span><strong>@Model.CuentasTotal</strong></div><div><span>Cuentas activas</span><strong>@Model.CuentasActivas</strong></div><div><span>Cuentas vencidas</span><strong>@Model.CuentasVencidas</strong></div></div>
+    </article>
+    <article class="ri-box ri-availability">
+     <div class="ri-sectionhead"><span class="ri-tile purple">▥</span><div><h2>Disponibilidad por plataforma</h2><p>Estado actual de los cupos</p></div></div>
+     <div class="ri-halves"><div><span>Disponibles</span><strong>@libres</strong><div class="ri-mini-meter"><i style="width:@librePorcentaje.ToString("0.#",CultureInfo.InvariantCulture)%"></i></div><small>@librePorcentaje.ToString("0")% libres</small></div><div><span>Usados</span><strong>@Model.CuposOcupados</strong><div class="ri-mini-meter violet"><i style="width:@usadoPorcentaje.ToString("0.#",CultureInfo.InvariantCulture)%"></i></div><small>@usadoPorcentaje.ToString("0")% usados</small></div></div>
+    </article>
+    <article class="ri-box ri-income">
+     <div class="ri-sectionhead"><span class="ri-tile green">$</span><div><h2>Ingresos del período</h2><p>Ventas en el rango seleccionado</p></div></div>
+     <div class="ri-income-value">S/ @ReportesModel.Dinero(Model.TotalSoles)</div>
+     <div class="ri-secondary-currency">US$ @ReportesModel.Dinero(Model.TotalDolares) <small>· sin conversión de moneda</small></div>
+     <div class="ri-income-bottom"><div><span>Ventas registradas</span><strong>@Model.TotalVentas</strong></div><div><span>Importe medio PEN</span><strong>S/ @ReportesModel.Dinero(Model.TotalVentas == 0 ? 0 : Model.TotalSoles / Math.Max(1,Model.Movimientos.Count == 0 ? Model.TotalVentas : Model.TotalVentas))</strong></div></div>
+    </article>
+   </section>
+  }
+  <section class="ri-charts">
+   @if(Model.Vista == "General" || Model.Vista == "Ventas") {
+    <article class="ri-box ri-graph">
+     <div class="ri-sectionhead"><span class="ri-tile blue">⌁</span><div><h2>Ingresos por mes</h2><p>Enero a diciembre de @Model.AnioGrafico · PEN</p></div><div class="ri-chartcurrent">S/ @ReportesModel.Dinero(meses.Sum(m => m.Soles))</div></div>
+     <div class="ri-chart-wrap"><svg class="ri-linechart" viewBox="0 0 665 280" preserveAspectRatio="none" role="img" aria-label="Ingresos mensuales en soles">
+      <defs><linearGradient id="ri-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#128CFF" stop-opacity="0.48"/><stop offset="1" stop-color="#0977D6" stop-opacity="0.03"/></linearGradient></defs>
+      @for(int i=0;i<5;i++){var y=35 + 185*i/4.0;<line x1="42" x2="622" y1="@y.ToString(CultureInfo.InvariantCulture)" y2="@y.ToString(CultureInfo.InvariantCulture)" stroke="#24517c" stroke-width="1"/>@Html.Raw($"<text x=\"2\" y=\"{(y+4).ToString(CultureInfo.InvariantCulture)}\" fill=\"#a9cae9\" font-size=\"12\">{ReportesModel.Dinero(maxMes*(4-i)/4)}</text>")}
+      @if(puntos.Count > 0){<polygon points="@area" fill="url(#ri-fill)"/><polyline points="@linea" fill="none" stroke="#18A8FF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>}
+      @foreach(var pt in puntos){<circle cx="@pt.X.ToString(CultureInfo.InvariantCulture)" cy="@pt.Y.ToString(CultureInfo.InvariantCulture)" r="5.5" fill="#1DAAFF" stroke="white" stroke-width="2"/>@Html.Raw($"<text x=\"{pt.X.ToString(CultureInfo.InvariantCulture)}\" y=\"255\" fill=\"#bad1ec\" font-size=\"12\" text-anchor=\"middle\">{System.Text.Encodings.Web.HtmlEncoder.Default.Encode(pt.Mes.Mes)}</text>")}
+     </svg></div>
+    </article>
+   }
+   @if(Model.Vista == "General" || Model.Vista == "Cuentas") {
+    <article class="ri-box ri-used">
+     <div class="ri-sectionhead"><span class="ri-tile blue">◕</span><div><h2>Cuentas usadas vs disponibles</h2><p>Cupos por plataforma (actuales)</p></div></div>
+     <div class="ri-legend"><span><b class="ri-key used"></b> Ocupados</span><span><b class="ri-key free"></b> Libres</span></div>
+     @if(!Model.Uso.Any()){<p class="ri-empty">No se encontraron cuentas.</p>}
+     @foreach(var item in Model.Uso.Take(6)){
+      var ocupados=Math.Min(item.Cupos,item.Ocupados);var disponibles=Math.Max(0,item.Cupos-ocupados);
+      var pc=item.Cupos==0 ? 0 : 100.0*ocupados/item.Cupos;
+      <div class="ri-useitem"><div class="ri-useplatform">@if(Logo(item.Nombre)!=""){<img src="@Logo(item.Nombre)" alt="" loading="lazy"/>}<span>@item.Nombre</span></div><div class="ri-segment"><span style="width:@pc.ToString("0.#",CultureInfo.InvariantCulture)%"></span><i style="width:@(100-pc).ToString("0.#",CultureInfo.InvariantCulture)%"></i></div><b>@ocupados/@item.Cupos</b></div>
+     }
+    </article>
+   }
+   <article class="ri-box ri-top">
+    <div class="ri-sectionhead"><span class="ri-tile blue">♛</span><div><h2>Top plataformas</h2><p>Por ingresos en soles del período</p></div></div>
+    @if(!top.Any()){<p class="ri-empty">No hay plataformas que mostrar.</p>}
+    @foreach(var item in top.Select((value,index)=>(value,index))){
+     var pct=totalTop==0 ? 0m : 100m*item.value.Soles/totalTop;
+     <div class="ri-rank"><span class="ri-ranknum">@(item.index+1)</span><span class="ri-rankname">@if(Logo(item.value.Nombre)!=""){<img src="@Logo(item.value.Nombre)" alt="" loading="lazy"/>}<span>@item.value.Nombre</span></span><span class="ri-rankmoney">S/ @ReportesModel.Dinero(item.value.Soles)</span><span class="ri-ranktrack"><i style="width:@pct.ToString("0.#",CultureInfo.InvariantCulture)%"></i></span><span class="ri-rankpct">@pct.ToString("0")%</span></div>
+    }
+   </article>
+  </section>
+  @if(Model.Vista == "General" || Model.Vista == "Ventas") {
+   <section class="ri-box ri-movements">
+    <div class="ri-moveheader"><div class="ri-sectionhead"><span class="ri-tile blue">☷</span><div><h2>Movimientos recientes</h2><p>Ventas registradas; los importes incluyen renovaciones del historial</p></div></div><a asp-page="/HistorialVentas" class="ri-secondary">Ver todos ›</a></div>
+    <div class="ri-table-scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Plataforma</th><th>Cuenta</th><th>Plan</th><th>Monto</th><th>Estado</th></tr></thead><tbody>
+    @foreach(var v in Model.Movimientos){<tr><td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td><span class="ri-type">Venta</span></td><td>@v.Cliente</td><td><span class="ri-table-platform">@if(Logo(v.Plataforma)!=""){<img src="@Logo(v.Plataforma)" alt="" loading="lazy"/>}@v.Plataforma</span></td><td class="ri-truncate" title="@v.Correo">@v.Correo</td><td>@v.Plan</td><td>@(v.Moneda=="USD" ? "US$" : "S/") @ReportesModel.Dinero(v.Precio)</td><td><span class="ri-status @(v.Estado=="Activa"?"ok":"other")">@v.Estado</span></td></tr>}
+    @if(!Model.Movimientos.Any()){<tr><td colspan="8" class="ri-empty">No hay ventas para los filtros seleccionados.</td></tr>}
+    </tbody></table></div>
+    <div class="ri-tablefoot"><span>Mostrando @Model.Movimientos.Count de @Model.TotalVentas registros</span><div class="ri-pages">@if(Model.Pagina>1){<a asp-page="/Reportes" asp-route-Vista="@Model.Vista" asp-route-Plataforma="@Model.Plataforma" asp-route-Estado="@Model.Estado" asp-route-Plan="@Model.Plan" asp-route-ClienteId="@Model.ClienteId" asp-route-Periodo="@Model.Periodo" asp-route-AnioGrafico="@Model.AnioGrafico" asp-route-Pagina="@(Model.Pagina-1)">‹</a>}<b>@Model.Pagina / @Model.TotalPaginas</b>@if(Model.Pagina<Model.TotalPaginas){<a asp-page="/Reportes" asp-route-Vista="@Model.Vista" asp-route-Plataforma="@Model.Plataforma" asp-route-Estado="@Model.Estado" asp-route-Plan="@Model.Plan" asp-route-ClienteId="@Model.ClienteId" asp-route-Periodo="@Model.Periodo" asp-route-AnioGrafico="@Model.AnioGrafico" asp-route-Pagina="@(Model.Pagina+1)">›</a>}</div></div>
+   </section>
+  }
+  <p class="ri-note">Datos reales de Clientes, CuentasStreaming y Ventas. Se muestran importes PEN y USD separados. La ocupación es actual y no se aplica tipo de cambio.</p>
+ </main>
+</div>
+</body>
+</html>

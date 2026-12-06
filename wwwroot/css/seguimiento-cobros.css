@@ -1,0 +1,63 @@
+/* Seguimiento de cobros — StreamingControl */
+.sc-columna{min-width:145px;max-width:230px}.sc-nota-boton,.sc-anadir{cursor:pointer;font-family:inherit}.sc-nota-boton{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;color:#e5f2ff;border:1px solid #9665eb;background:#17264d;border-radius:8px;padding:6px 8px}.sc-nota-boton small{display:block;max-width:185px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffd78c}.sc-fecha{font-size:11px;font-weight:750;color:#ddb0ff}.sc-fecha.sc-urgente{color:#ff7287}.sc-anadir{border:1px solid #2787d9;border-radius:7px;background:#0c3156;color:#a3ddff;padding:7px 9px;white-space:nowrap}.sc-alerta-cobros{margin:12px 0;padding:14px;border:1px solid #ef5b80;border-radius:11px;background:#34162e;color:#ffe2eb}.sc-alerta-lista{margin-top:9px;display:grid;gap:6px}.sc-alerta-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#161e3c;border-radius:7px}.sc-alerta-fila button{background:#175bcc;border:1px solid #328cff;border-radius:6px;color:white;padding:7px 12px;cursor:pointer}.sc-proximos{margin:12px 0;padding:10px;background:#102b4e;border:1px solid #2464a5;border-radius:8px;color:#bce5ff}.sc-overlay[hidden],.sc-cobrado[hidden]{display:none!important}.sc-overlay{position:fixed;inset:0;z-index:200000;background:#010817d9;display:flex;align-items:center;justify-content:center;padding:12px}.sc-modal{width:min(520px,96vw);border:1px solid #1687f9;border-radius:15px;overflow:hidden;background:#081e3c;box-shadow:0 22px 70px #000c;color:#fff}.sc-modal>header{display:flex;align-items:start;justify-content:space-between;padding:20px;border-bottom:1px solid #27558b}.sc-modal h2{font-size:21px;margin:0}.sc-modal header p{margin:7px 0 0;color:#a3cafa;font-size:13px}.sc-modal header button{background:none;border:0;color:#aad2ff;font-size:25px;cursor:pointer}.sc-formulario{padding:18px 20px 12px;display:flex;flex-direction:column;gap:10px}.sc-formulario label{font-size:13px;font-weight:700;color:#bfdcff}.sc-formulario input,.sc-formulario textarea{background:#102a4d;color:#fff;border:1px solid #3971aa;border-radius:8px;padding:11px;font:inherit;color-scheme:dark}.sc-aclaracion{font-size:12px;color:#ffca84;line-height:1.4}.sc-acciones{display:flex;justify-content:flex-end;gap:10px}.sc-acciones button,.sc-cobrado button{padding:11px 16px;border-radius:8px;cursor:pointer;color:white;background:#224467;border:1px solid #4575a5}.sc-acciones .sc-guardar{background:#116cf0;border-color:#1c9afd;font-weight:750}.sc-cobrado{padding:0 20px 20px}.sc-cobrado button{width:100%;border-color:#15815a;background:#086346;font-weight:750}@media(max-width:650px){.sc-alerta-fila{align-items:flex-start;flex-direction:column}.sc-modal h2{font-size:18px}}
+
+
+/* Fecha y comentario: columnas independientes (27/10/2026) */
+.hv-table th:nth-child(10),.hv-table td:nth-child(10){min-width:125px}
+.hv-table th:nth-child(11),.hv-table td:nth-child(11){min-width:175px}
+.sc-columna-fecha{min-width:125px!important;max-width:155px!important}
+.sc-columna-nota{min-width:175px!important;max-width:250px!important}
+.sc-fecha-boton,.sc-comentario-boton,.sc-comentario-vacio{font:inherit;cursor:pointer;text-align:left;border-radius:8px;min-height:34px;padding:8px 10px;max-width:100%}
+.sc-fecha-boton{display:inline-flex;align-items:center;background:#20234b;border:1px solid #a578fa;color:#e6d4ff;white-space:nowrap}
+.sc-fecha-boton .sc-fecha{font-size:12px;color:#e6d4ff;white-space:nowrap}
+.sc-fecha-boton .sc-fecha.sc-urgente{color:#ff7a91}
+.sc-comentario-boton{background:#282318;border:1px solid #e9aa30;color:#ffd76b;width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-comentario-boton span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-comentario-vacio{background:#0c3156;border:1px solid #2787d9;color:#a3ddff;white-space:nowrap}
+.sc-fecha-boton:hover,.sc-comentario-boton:hover,.sc-comentario-vacio:hover{filter:brightness(1.2)}
+
+/* Los anchos de la tabla y sus columnas los administra historial-ventas.css. */
+
+
+/* RESTAURAR ALERTA COMPACTA DE COBROS (sin alterar otras tablas ni modales) */
+.sc-alerta-cobros.sc-alerta-compacta {
+  margin: 12px 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid #d49112 !important;
+  border-radius: 10px !important;
+  background: #0a1b36 !important;
+  color: #ffce56 !important;
+}
+.sc-alerta-compacta .sc-alerta-cabecera {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: wrap;
+}
+.sc-alerta-compacta .sc-alerta-cabecera strong {
+  color: #ffd45f !important;
+  font-size: 13px;
+  font-weight: 750;
+}
+.sc-alerta-compacta .sc-ver-detalles {
+  margin-left: auto;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #543506 !important;
+  border: 1px solid #d99812 !important;
+  color: #ffe08a !important;
+  padding: 9px 15px !important;
+  border-radius: 8px !important;
+  font: 700 13px 'Segoe UI', Arial, sans-serif !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sc-alerta-compacta .sc-ver-detalles:hover { background: #754d0b !important; }
+.sc-alerta-compacta .sc-alerta-lista[hidden] { display: none !important; }
+.sc-alerta-compacta .sc-alerta-lista { padding-top: 10px; }
+@media (max-width: 600px) {
+  .sc-alerta-compacta .sc-alerta-cabecera { flex-wrap: wrap; }
+}

@@ -1,0 +1,224 @@
+@using Microsoft.EntityFrameworkCore
+@using System.Globalization
+@using Microsoft.Data.SqlClient
+@using System.Data
+@inject StreamingWeb.Data.ApplicationDbContext Db
+@{
+    var cultura = CultureInfo.GetCultureInfo("es-PE");
+    var moneda = Context.Request.Query["ganMoneda"].ToString().ToUpperInvariant() == "USD" ? "USD" : "PEN";
+    var signo = moneda == "USD" ? "US$" : "S/";
+    var hoy = DateTime.Today;
+    var anio = hoy.Year;
+    if (int.TryParse(Context.Request.Query["ganAnio"], out var anioPedido) && anioPedido >= 2020 && anioPedido <= hoy.Year + 1)
+    {
+        anio = anioPedido;
+    }
+    var desde = new DateTime(anio, 1, 1);
+    var hasta = desde.AddYears(1);
+    // Se obtienen todas las ventas de la moneda: una renovacion del año puede
+    // pertenecer a una venta registrada en un año anterior.
+    var ventas = await Db.Ventas.AsNoTracking()
+        .Where(v => v.Moneda == moneda && v.Estado != "Cancelada" && v.Estado != "Cancelado")
+        .Select(v => new { v.Id, v.FechaRegistro, v.FechaInicio, v.Precio, v.Costo, v.Devolucion, v.Observacion,
+                           Cliente = v.Cliente.Nombre, Plataforma = v.CuentaStreaming.Plataforma })
+        .ToListAsync();
+
+    // Contador general independiente del año, moneda y estado.
+    var totalVentasRegistradas = await Db.Ventas.AsNoTracking().CountAsync();
+
+    // Una venta migrada a CobrosVenta debe leerse SOLO desde el historial.
+    // Las ventas aun sin historial se siguen leyendo desde Ventas (compatibilidad).
+    var cobros = new List<(int VentaId, DateTime FechaCobro, DateTime InicioPeriodo, decimal Importe, string Tipo)>();
+    await using (var conexion = new SqlConnection(Db.Database.GetConnectionString()))
+    {
+        await conexion.OpenAsync();
+        await using var cmd = new SqlCommand(@"
+IF OBJECT_ID(N'dbo.CobrosVenta', N'U') IS NOT NULL
+    SELECT VentaId, FechaCobro, FechaInicio, Importe, Tipo FROM dbo.CobrosVenta;", conexion);
+        await using var lector = await cmd.ExecuteReaderAsync();
+        while (await lector.ReadAsync())
+            cobros.Add((lector.GetInt32(0), lector.GetDateTime(1), lector.GetDateTime(2), lector.GetDecimal(3), lector.GetString(4)));
+    }
+    var cobrosPorVenta = cobros.GroupBy(c => c.VentaId).ToDictionary(g => g.Key, g => g.ToList());
+    // Advertencia de auditoria: no reconstruir importes desde texto libre.
+    // Las anotaciones pueden contener varias operaciones o valores historicos.
+    var renovacionesSinHistorial = ventas
+        .Where(v => !cobrosPorVenta.ContainsKey(v.Id)
+                 && !string.IsNullOrWhiteSpace(v.Observacion)
+                 && v.Observacion.Contains("Renovación cobrada", StringComparison.OrdinalIgnoreCase))
+        .Select(v => v.Id).OrderBy(id => id).ToList();
+
+    DateTime MesComercialOriginal(int id, DateTime inicioPeriodo, DateTime fechaRegistro, string? observacion, bool tieneHistorial)
+    {
+        return inicioPeriodo;
+    }
+
+    // REGLA COMERCIAL:
+    // 1. Venta nueva: mes de inicio del servicio, aunque venza al mes siguiente.
+    // 2. Renovacion: mes de inicio del PERIODO renovado (CobrosVenta.FechaInicio).
+    // 3. NoRenovar solo expresa intencion: NO mueve ingresos entre meses.
+    // FechaCobro se conserva como dato real y NO determina el mes comercial.
+    // Los saldos antiguos se usan SOLO como valor original (no se suman dos veces).
+    // Un tipo uniforme para todas las filas evita mezclar tuplas anulables
+    // y tipos anonimos de diferentes origenes.
+    var listaMovimientos = new List<(DateTime Fecha, DateTime FechaReal, int Id,
+        string Cliente, string Plataforma, decimal Precio, decimal Costo,
+        decimal Devolucion, string Tipo)>();
+    foreach (var v in ventas)
+    {
+        cobrosPorVenta.TryGetValue(v.Id, out var historial);
+        var saldoAnterior = historial?.FirstOrDefault(c => c.Tipo == "SaldoAnterior");
+        bool tieneSaldo = historial != null && historial.Any(c => c.Tipo == "SaldoAnterior");
+        // SaldoAnterior conserva el inicio del periodo previo; la venta actual puede haber avanzado a otro periodo.
+        DateTime fechaOriginal = saldoAnterior.HasValue ? saldoAnterior.Value.InicioPeriodo : v.FechaInicio;
+
+        decimal precioOriginal = saldoAnterior.HasValue
+            ? saldoAnterior.Value.Importe
+            : v.Precio;
+
+        listaMovimientos.Add((MesComercialOriginal(v.Id, fechaOriginal, v.FechaRegistro, v.Observacion, historial != null && historial.Count > 0), v.FechaRegistro, v.Id,
+            v.Cliente, v.Plataforma, precioOriginal, v.Costo, v.Devolucion, "Venta original"));
+
+        if (historial != null)
+        {
+            foreach (var cobro in historial.Where(c => c.Tipo == "Renovacion"))
+            {
+                listaMovimientos.Add((cobro.InicioPeriodo, cobro.FechaCobro, v.Id,
+                    v.Cliente, v.Plataforma, cobro.Importe, 0m, 0m, "Renovacion"));
+            }
+        }
+    }
+    var movimientos = listaMovimientos
+        .Where(m => m.Fecha >= desde && m.Fecha < hasta)
+        .OrderByDescending(m => m.Fecha).ThenByDescending(m => m.FechaReal).ThenByDescending(m => m.Id)
+        .ToList();
+
+    var ventasDelAnio = ventas.Count(v => MesComercialOriginal(v.Id, v.FechaInicio, v.FechaRegistro, v.Observacion, cobrosPorVenta.ContainsKey(v.Id)) >= desde && MesComercialOriginal(v.Id, v.FechaInicio, v.FechaRegistro, v.Observacion, cobrosPorVenta.ContainsKey(v.Id)) < hasta);
+    var meses = Enumerable.Range(1, 12).Select(m => new {
+        Numero = m,
+        Nombre = cultura.DateTimeFormat.GetAbbreviatedMonthName(m).TrimEnd('.'),
+        Largo = cultura.DateTimeFormat.GetMonthName(m),
+        Cantidad = movimientos.Count(v => v.Fecha.Month == m),
+        Neto = movimientos.Where(v => v.Fecha.Month == m).Sum(v => v.Precio - v.Devolucion),
+        Resultado = movimientos.Where(v => v.Fecha.Month == m).Sum(v => v.Precio - v.Devolucion - v.Costo)
+    }).ToList();
+    var mesActual = anio == hoy.Year ? hoy.Month : 12;
+    var mesReferencia = meses[mesActual - 1];
+    var ingresado = meses.Sum(m => m.Neto);
+    var costos = movimientos.Sum(v => v.Costo);
+    var resultado = meses.Sum(m => m.Resultado);
+    var maximo = Math.Max(1m, meses.Max(m => Math.Max(0m, m.Resultado)));
+    var escala = Math.Ceiling(maximo / 4m) * 4m;
+    var ranking = meses.Where(m => m.Resultado > 0).OrderByDescending(m => m.Resultado).Take(5).ToList();
+    var faltaCosto = movimientos.Any(v => v.Tipo == "Venta original" && v.Costo == 0m);
+    string dinero(decimal valor) => signo + " " + valor.ToString("N2", cultura);
+}
+<link rel="stylesheet" href="~/css/dashboard-ganancias.css" asp-append-version="true" />
+<section class="dg-root" aria-label="Panel de ganancias por mes">
+  <div class="dg-titlebar">
+    <div><h1>Dashboard</h1><p>Ganancias y ventas por períodos mensuales</p></div>
+    <form action="/Panel" method="get" class="dg-filtros">
+      <label for="dgAnio">Año</label>
+      <select id="dgAnio" name="ganAnio" onchange="this.form.submit()">
+        @for(int a = hoy.Year + 1; a >= Math.Max(2020,hoy.Year - 6); a--)
+        {
+            if (anio == a) { <option value="@a" selected>@a</option> }
+            else { <option value="@a">@a</option> }
+        }
+      </select>
+      <label for="dgMoneda">Moneda</label>
+      <select id="dgMoneda" name="ganMoneda" onchange="this.form.submit()">
+        @if(moneda == "PEN") { <option value="PEN" selected>Soles (PEN)</option><option value="USD">Dólares (USD)</option> }
+        else { <option value="PEN">Soles (PEN)</option><option value="USD" selected>Dólares (USD)</option> }
+      </select>
+    </form>
+  </div>
+
+  <div class="dg-kpis">
+    <article class="dg-card dg-kpi dg-kpi-blue">
+      <div class="dg-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13.1a2 2 0 0 0 2 1.9H20a2 2 0 0 0 2-1.6L23 6H6"/></svg></div><div class="dg-kpi-main"><span>Ventas del año (filtradas)</span><strong>@ventasDelAnio</strong><small>@anio · @moneda · Total general: @totalVentasRegistradas</small></div>
+    </article>
+    <article class="dg-card dg-kpi dg-kpi-violet">
+      <div class="dg-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/></svg></div><div class="dg-kpi-main"><span>Ingresos asignados</span><strong>@dinero(ingresado)</strong><small>Asignados al mes comercial, menos devoluciones</small></div>
+    </article>
+    <article class="dg-card dg-kpi dg-kpi-cyan">
+      <div class="dg-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></div><div class="dg-kpi-main"><span>Resultado preliminar del año</span><strong>@dinero(resultado)</strong><small>Ingresos menos costos registrados</small></div>
+    </article>
+    <article class="dg-card dg-kpi dg-kpi-gold">
+      <div class="dg-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 5v14M16 8c-1.2-1-3.2-1.4-5-1.2-4 .6-4 4.7.4 5.2 5 .5 5 4.5.2 5.2-2 .4-4.3 0-6-1.4"/></svg></div><div class="dg-kpi-main"><span>Resultado del mes de referencia</span><strong>@dinero(mesReferencia.Resultado)</strong><small>@mesReferencia.Largo de @anio · @mesReferencia.Cantidad movimientos</small></div>
+    </article>
+  </div>
+
+  <div class="dg-grid">
+    <section class="dg-card dg-chart-card">
+      <header class="dg-card-heading">
+        <div class="dg-heading-icon">▥</div>
+        <div class="dg-heading-content"><h2>Ganancias por mes</h2><p>Ventas cargadas en octubre: octubre; renovaciones por inicio del período</p></div>
+        <span class="dg-chip">▦ &nbsp; @anio</span>
+      </header>
+      <div class="dg-chart-layout">
+        <div class="dg-yaxis"><span>@dinero(escala)</span><span>@dinero(escala * 0.75m)</span><span>@dinero(escala * 0.5m)</span><span>@dinero(escala * 0.25m)</span><span>@dinero(0)</span></div>
+        <div class="dg-plot">
+          @foreach (var m in meses)
+          {
+            var height = (double)(Math.Max(0m,m.Resultado) / escala * 100m);
+            <div class="dg-month" title="@m.Largo: @dinero(m.Resultado) (@m.Cantidad movimientos)">
+              <div class="dg-barholder" style="--altura-barra:@height.ToString("0.##",CultureInfo.InvariantCulture)%">
+                @if(m.Cantidad > 0) { <span class="dg-value">@dinero(m.Resultado)</span> }
+                <div class="dg-bar @(m.Numero == mesActual ? "dg-active" : "") @(m.Resultado < 0 ? "dg-negative" : "") @(height <= 0 ? "dg-zero" : "")" style="height:@height.ToString("0.##",CultureInfo.InvariantCulture)%"></div>
+              </div>
+              <div class="dg-month-name">@m.Nombre</div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="dg-chart-foot">Regla comercial: las ventas y renovaciones siguen el inicio de su período. Las fechas reales se conservan en SQL Server.</div>
+    </section>
+
+    <section class="dg-card dg-ranking-card">
+      <header class="dg-card-heading"><div class="dg-heading-icon dg-trophy">🏆</div><h2>Meses con mayor resultado</h2></header>
+      @if (ranking.Count == 0) { <p class="dg-empty">Aún no hay meses con resultados positivos.</p> }
+      else
+      {
+        var puesto = 0;
+        @foreach(var mes in ranking)
+        {
+          puesto++;
+          var ancho = (double)(mes.Resultado / maximo * 100m);
+          <div class="dg-rank"><span class="dg-medal dg-medal-@puesto">@puesto</span><span class="dg-rank-name">@mes.Largo</span><span class="dg-rank-track"><i style="width:@ancho.ToString("0.##",CultureInfo.InvariantCulture)%"></i></span><strong>@dinero(mes.Resultado)</strong></div>
+        }
+        <div class="dg-winner"><div class="dg-winner-crown">♛</div><div><span>Mes con mayor resultado</span><strong>@ranking[0].Largo @anio</strong><b>@dinero(ranking[0].Resultado)</b></div><span class="dg-winner-crown right">♛</span></div>
+      }
+    </section>
+
+    <section class="dg-card dg-recent">
+      <header class="dg-card-heading"><div class="dg-heading-icon">☷</div><h2>Últimos movimientos asignados</h2><a href="/HistorialVentas">Ver todas →</a></header>
+      <div class="dg-table-scroll"><table><thead><tr><th>Mes asignado</th><th>Cliente</th><th>Plataforma</th><th>Ingreso neto</th><th>Resultado preliminar</th></tr></thead><tbody>
+      @foreach (var v in movimientos.Take(5))
+      {
+        <tr><td>@v.Fecha.ToString("MM/yyyy")</td><td>@v.Cliente</td><td>@v.Plataforma</td><td>@dinero(v.Precio-v.Devolucion)</td><td>@dinero(v.Precio-v.Devolucion-v.Costo)</td></tr>
+      }
+      @if (movimientos.Count == 0) { <tr><td colspan="5" class="dg-empty">No hay ingresos registrados para el año y moneda seleccionados.</td></tr> }
+      </tbody></table></div>
+    </section>
+
+    <section class="dg-card dg-summary">
+      <header class="dg-card-heading"><div class="dg-heading-icon">▥</div><h2>Resumen anual</h2></header>
+      <div><span>Ventas (año y moneda, sin canceladas)</span><b>@ventasDelAnio</b></div>
+      <div><span>Total de ventas en la base de datos</span><b>@totalVentasRegistradas</b></div>
+      <div><span>Movimientos de ingresos</span><b>@movimientos.Count</b></div>
+      <div><span>Ingresos netos asignados</span><b>@dinero(ingresado)</b></div>
+      <div><span>Costos registrados</span><b>@dinero(costos)</b></div>
+      <div><span>Resultado preliminar</span><b>@dinero(resultado)</b></div>
+      <div><span>Promedio mensual (12 meses)</span><b>@dinero(resultado/12m)</b></div>
+    </section>
+  </div>
+  @if (renovacionesSinHistorial.Count > 0)
+  {
+    <p class="dg-warning">⚠ Auditoría de cobros: @renovacionesSinHistorial.Count ventas tienen renovaciones anotadas, pero no poseen historial en CobrosVenta. Ventas ID: @string.Join(", ", renovacionesSinHistorial). Los importes existentes no se duplican ni se crea historial automáticamente. Regulariza los cobros verificados en la base de datos.</p>
+  }
+  @if (faltaCosto)
+  {
+    <p class="dg-warning">⚠ Algunas ventas tienen costo registrado en cero. El resultado mostrado es preliminar y no representa necesariamente la ganancia neta real.</p>
+  }
+</section>

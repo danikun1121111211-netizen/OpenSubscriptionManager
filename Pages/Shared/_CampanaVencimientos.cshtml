@@ -1,0 +1,64 @@
+@using Microsoft.EntityFrameworkCore
+@inject StreamingWeb.Data.ApplicationDbContext CampanaDb
+@{
+    var hoy = DateTime.Today;
+    var manana = hoy.AddDays(1);
+    var vencenHoy = await CampanaDb.Ventas.AsNoTracking()
+        .Where(v => v.Estado == "Activa" && v.FechaVencimiento >= hoy && v.FechaVencimiento < manana)
+        .OrderBy(v => v.Cliente.Nombre)
+        .Select(v => new
+        {
+            v.Id,
+            Cliente = v.Cliente.Nombre,
+            Plataforma = v.CuentaStreaming.Plataforma,
+            v.Perfil,
+            v.CuentaStreaming.TipoCuenta
+        }).ToListAsync();
+}
+<link rel="stylesheet" href="~/css/campana-compartida.css" asp-append-version="true" />
+<style>
+/* Respaldo local: el estilo de otras paginas no puede volver blanco el boton */
+.ccv-wrapper .ccv-windows-settings .ccv-enable-win{background:#0d58b0!important;color:#fff!important;border:1px solid #168af5!important;border-radius:8px!important;padding:8px 12px!important;font:600 12px/1.3 'Segoe UI',Arial,sans-serif!important;box-shadow:none!important;max-width:100%!important;white-space:normal!important}
+.ccv-wrapper .ccv-windows-settings .ccv-enable-win:hover{background:#1176d7!important}
+</style>
+<div class="ccv-wrapper" data-campana-vencimientos data-alert-date="@hoy.ToString("yyyy-MM-dd")">
+    <button type="button" class="ccv-bell" aria-label="Alertas: @vencenHoy.Count ventas vencen hoy" aria-expanded="false" title="Vencimientos de hoy">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        @if (vencenHoy.Count > 0) { <span class="ccv-counter">@vencenHoy.Count</span> }
+    </button>
+    <section class="ccv-popup" hidden aria-label="Ventas que vencen hoy">
+        <header class="ccv-header">
+            <span class="ccv-clock">⏰</span>
+            <div><strong>Alertas de vencimiento</strong><small>Ventas de clientes que vencen hoy</small></div>
+            <button class="ccv-close" type="button" aria-label="Cerrar">×</button>
+        </header>
+        <div class="ccv-windows-settings">
+            <button type="button" class="ccv-enable-win">🔔 Activar avisos Windows</button>
+            <small class="ccv-win-status" role="status">Permite recibir una notificación y un sonido una sola vez por venta que venza hoy.</small>
+        </div>
+        <div class="ccv-list">
+            @if (vencenHoy.Count == 0)
+            {
+                <p class="ccv-empty">✓ No hay ventas que venzan hoy.</p>
+            }
+            @foreach (var venta in vencenHoy)
+            {
+                <div class="ccv-item" data-sale-id="@venta.Id" data-customer="@venta.Cliente" data-platform="@venta.Plataforma" data-profile="@venta.Perfil" data-link="/HistorialVentas?ventaId=@venta.Id">
+                    <span class="ccv-platform">@(string.IsNullOrEmpty(venta.Plataforma) ? "S" : venta.Plataforma.Substring(0, 1).ToUpperInvariant())</span>
+                    <div class="ccv-info">
+                        <strong>@venta.Plataforma</strong>
+                        <span>@venta.Cliente</span>
+                        <small>@(venta.TipoCuenta == "Cuenta completa" ? "Cuenta completa" : "Perfil: " + (string.IsNullOrWhiteSpace(venta.Perfil) ? "Sin nombre" : venta.Perfil))</small>
+                    </div>
+                    <span class="ccv-today">Hoy</span>
+                    <a class="ccv-view" href="/HistorialVentas?ventaId=@venta.Id">Ver venta</a>
+                </div>
+            }
+        </div>
+        <footer class="ccv-footer">
+            <span>@vencenHoy.Count venta(s) que vencen hoy</span>
+            <a href="/HistorialVentas">Registro de ventas</a>
+        </footer>
+    </section>
+</div>
+<script src="~/js/campana-windows.js" asp-append-version="true" defer></script>

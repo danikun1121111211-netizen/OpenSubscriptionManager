@@ -1,0 +1,1052 @@
+.hv-root{color:#eaf4ff;font-family:'Segoe UI',Arial,sans-serif;padding:22px 22px 45px;background:#06182f;min-height:100vh}.hv-root *,.hv-overlay *{box-sizing:border-box}.hv-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;padding:21px 23px;border:1px solid #184f92;background:linear-gradient(110deg,#09264a,#071b37);border-radius:14px}.hv-eyebrow{color:#6bd6ff;font-size:11px;font-weight:750;letter-spacing:1.4px}.hv-head h1{font-size:29px;margin:5px 0;font-weight:800}.hv-head p{color:#91b6d7;margin:0;font-size:13px}.hv-primary{display:inline-flex;align-items:center;justify-content:center;border:1px solid #228fff;background:linear-gradient(90deg,#0795f7,#1c56f4);color:white;padding:11px 16px;border-radius:9px;font-weight:750;text-decoration:none;cursor:pointer;white-space:nowrap}.hv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.hv-kpis article{border:1px solid #1c508e;background:linear-gradient(160deg,#0b2a55,#0b1e3f);padding:16px;border-radius:12px}.hv-kpis span,.hv-kpis small{display:block;color:#a4c5e9;font-size:12px}.hv-kpis strong{display:block;font-size:27px;margin:6px 0;color:#e9f5ff}.hv-green{color:#27e6b3!important}.hv-orange{color:#ffcb55!important}.hv-pink{color:#fd829f!important}.hv-filters{display:flex;align-items:end;gap:12px;padding:15px;border:1px solid #1d5394;background:#0a2344;border-radius:12px;margin-bottom:16px;flex-wrap:wrap}.hv-filters label,.hv-renew-form label{display:block;color:#cce1ff;font-size:12px;font-weight:750;margin:0 0 7px}.hv-filters>div{min-width:160px}.hv-search{flex:1;min-width:260px!important}.hv-filters input,.hv-filters select,.hv-renew-form input{height:42px;width:100%;background:#102d51;border:1px solid #31649e;border-radius:8px;padding:0 12px;color:#eef6ff;outline:none}.hv-filters input:focus,.hv-filters select:focus,.hv-renew-form input:focus{border-color:#159eff}.hv-clear{color:#b0d1f5;text-decoration:none;padding:12px}.hv-table-wrap{overflow-x:auto;border:1px solid #205796;border-radius:14px;background:#061c37;box-shadow:0 15px 45px #0002}.hv-table{border-collapse:collapse;min-width:1530px;width:100%;font-size:12px}.hv-table th{padding:13px 10px;color:#b1d4ff;font-weight:750;text-align:left;background:#0b2a51;border-bottom:1px solid #21548f;white-space:nowrap}.hv-table td{padding:10px;border-bottom:1px solid #183e69;white-space:nowrap;vertical-align:middle}.hv-table tbody tr:hover{background:#102e55}.hv-table tbody tr:last-child td{border-bottom:none}.hv-table strong{font-weight:750}.hv-platform{display:flex;align-items:center;gap:9px}.hv-platform small{display:block;color:#94afd2;margin-top:3px}.hv-logo,.hv-account-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#133b75;border:1px solid #2c68b1;color:#5fdcff;font-size:19px;font-weight:900}.hv-email{display:inline-block;max-width:170px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.hv-pin{color:#b6c6e1;letter-spacing:2px}.hv-days{display:inline-block;padding:7px 9px;border-radius:8px;font-weight:750;font-size:11px}.hv-safe{background:#073f37;color:#65efb9}.hv-soon{background:#49350a;color:#ffce5c}.hv-expired{background:#5a1730;color:#ff8fad}.hv-contacts{display:flex;gap:6px}.hv-contacts a{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:#fff;font-weight:800;text-decoration:none}.hv-wa{background:#0aaf61}.hv-tg{background:#1385ee}.hv-outlined,.hv-renew,.hv-stop,.hv-resume{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #2368b6;border-radius:8px;min-height:34px;padding:7px 10px;font-size:11px;color:#eaf4ff;font-weight:750;background:#0d294c;cursor:pointer;white-space:nowrap}.hv-renew{background:linear-gradient(120deg,#0db768,#078f58);border-color:#20cb80}.hv-stop{background:#52172a;border-color:#a03c56;color:#ffccd6}.hv-resume{background:#13465a;border-color:#327f8e}.hv-inline-form{margin:0}.hv-muted{color:#8096b9}.hv-table button:disabled,.hv-renew-dialog button:disabled{opacity:.4;cursor:not-allowed}.hv-footer{padding:13px 16px;background:#0a2546;color:#9bbce2;font-size:12px}.hv-empty{padding:45px 20px;text-align:center;color:#a1bfdf}.hv-footnote{color:#89aacd;font-size:12px;line-height:1.6}.hv-flash{border-radius:8px;padding:13px 15px;margin-bottom:15px}.hv-flash-ok{background:#124d3a;border:1px solid #219e70}.hv-flash-error{background:#5a1c32;border:1px solid #a8445c}.hv-overlay[hidden]{display:none!important}.hv-overlay{position:fixed;inset:0;z-index:9999;display:flex;justify-content:flex-end;background:#000a;padding:12px}.hv-drawer,.hv-renew-dialog{width:min(100%,410px);height:100%;overflow:auto;background:#091d38;color:#f0f7ff;border:1px solid #2373b8;border-radius:14px;box-shadow:0 20px 75px #0008;font-family:'Segoe UI',Arial,sans-serif}.hv-drawer header,.hv-renew-dialog header{padding:18px;display:flex;justify-content:space-between;border-bottom:1px solid #285185;align-items:center}.hv-drawer h2,.hv-renew-dialog h2{font-size:20px;margin:0}.hv-close{font-size:26px;color:#bad7f7;border:0;background:none;cursor:pointer}.hv-drawer-content{padding:18px}.hv-account{display:flex;align-items:center;gap:12px;border-bottom:1px solid #1c406e;padding-bottom:18px}.hv-account strong{display:block;font-size:18px}.hv-account small{display:block;color:#b5cceb}.hv-account-icon{width:48px;height:48px;font-size:26px}.hv-status{margin-left:auto;color:#8af9b7;font-size:12px;font-weight:700}.hv-details{padding:9px 0}.hv-detail-row{display:grid;grid-template-columns:135px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #20436a;font-size:12px;overflow-wrap:anywhere}.hv-detail-row span{color:#a1c0df}.hv-detail-row strong{font-weight:650}.hv-refund,.hv-projection{padding:14px;margin-top:10px;border-radius:12px;border:1px solid #944866;background:#351b38}.hv-projection{background:#132d4b;border-color:#2e658e}.hv-refund>div,.hv-projection>div{display:flex;justify-content:space-between;gap:7px;font-weight:750}.hv-refund small,.hv-projection small{display:block;margin-top:8px;color:#b5c6df;font-size:11px;line-height:1.4}.hv-full{width:100%;margin-top:15px}.hv-renew-dialog{height:auto;max-height:95vh;margin:auto;width:min(100%,490px)}.hv-overlay:has(.hv-renew-dialog){justify-content:center}.hv-renew-form{padding:20px}.hv-renew-form p{color:#b9d0ed;font-size:13px;line-height:1.5}.hv-renew-form input{margin-bottom:15px}.hv-tip{background:#112e4f;border:1px solid #28568c;padding:12px;border-radius:8px}.hv-actions{display:flex;justify-content:flex-end;gap:9px}@media(max-width:900px){.hv-kpis{grid-template-columns:repeat(2,1fr)}.hv-root{padding:14px}.hv-head h1{font-size:23px}}@media(max-width:450px){.hv-kpis article{padding:12px}.hv-kpis strong{font-size:23px}.hv-drawer{width:100%}}
+
+/* V2: tablero completo inspirado en el diseño aprobado */
+body:has(.hv-shell){background:#03152f!important;margin:0!important;color:#ecf6ff}
+body:has(.hv-shell) > header,body:has(.hv-shell) > footer,body:has(.hv-shell) .navbar,body:has(.hv-shell) footer.border-top{display:none!important}
+body:has(.hv-shell) main{padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
+body:has(.hv-shell) .container,body:has(.hv-shell) .container-fluid{max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+.hv-shell{position:relative;left:50%;margin-left:-50vw;width:100vw;min-height:100vh;background:radial-gradient(ellipse at 65% 0%,#0b2b64 0%,#041631 37%,#031028 100%);color:#eaf5ff;display:flex;font-family:'Segoe UI',Arial,sans-serif}
+.hv-sidebar{width:205px;min-width:205px;border-right:1px solid #174b86;background:linear-gradient(165deg,#06172f,#03132d 75%,#052558);display:flex;flex-direction:column;padding:21px 12px;min-height:100vh}
+.hv-brand{display:flex;align-items:center;gap:10px;color:#fff;font-size:17px;font-weight:800;line-height:1.05;margin-bottom:38px;padding:3px 6px}
+.hv-brand strong{color:#2589ff;display:block}.hv-brand-icon{display:grid;place-items:center;width:35px;height:35px;background:linear-gradient(145deg,#18c4ff,#1769ff);border-radius:9px;font-size:21px;box-shadow:0 0 18px #067bfb77}
+.hv-sidebar nav{display:flex;flex-direction:column;gap:9px}
+.hv-sidebar nav a{display:flex;align-items:center;gap:12px;color:#cadcf8;text-decoration:none;border-radius:10px;padding:12px 13px;border:1px solid transparent;font-weight:650;font-size:13px;transition:background .15s}
+.hv-sidebar nav a:hover,.hv-sidebar nav a.hv-selected{background:linear-gradient(90deg,#0d448d,#082757);border-color:#128afa;color:white;box-shadow:0 0 15px #086cfa33}
+.hv-sidebar-bottom{margin-top:auto;border:1px solid #155295;background:#071f42;padding:14px;border-radius:11px;display:flex;flex-direction:column;gap:7px}.hv-sidebar-bottom strong{color:#b7dafa;font-size:12px}.hv-sidebar-bottom small{color:#83a8cf;font-size:11px;line-height:1.5}
+.hv-main{flex:1;min-width:0}.hv-topbar{height:56px;border-bottom:1px solid #164376;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 19px;color:#a2badd;font-size:12px;background:#061935}.hv-topbar b{color:#31d6fc}.hv-online{color:#5eedba;font-weight:700}
+.hv-root{background:transparent!important;min-height:calc(100vh - 56px)!important;padding:18px 15px 34px!important}
+.hv-head{background:linear-gradient(110deg,#092249,#061935)!important;border-color:#116ec0!important;margin-bottom:15px!important;padding:15px 19px!important}.hv-head-title{display:flex;align-items:center;gap:13px}.hv-head-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:linear-gradient(130deg,#057bdd,#0e3a85);box-shadow:0 0 16px #1678f857;font-size:28px;color:#fff}.hv-head h1{font-size:27px;margin:0 0 4px}.hv-head p{font-size:13px}
+.hv-kpis{gap:12px!important;margin-bottom:16px!important}.hv-kpis article{display:flex;align-items:center;gap:11px;padding:13px!important;min-height:94px;border-color:#1e67b2!important;box-shadow:inset 0 0 18px #12509f10}.hv-kpi-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border:1px solid #18a9dc;border-radius:11px;background:#073c5b;color:#16e9e0;font-size:24px;font-style:normal}.hv-kpi-icon.green{background:#073e37;color:#2ce5a7;border-color:#148d77}.hv-kpi-icon.orange{background:#49331a;color:#ffcb63;border-color:#947036}.hv-kpi-icon.pink{background:#49233e;color:#fb84c1;border-color:#a25091}
+.hv-kpis span{font-size:12px}.hv-kpis strong{font-size:23px;margin:3px 0}.hv-filters{padding:14px!important;gap:11px!important;border-color:#126eb7!important;background:linear-gradient(110deg,#09234a,#072145)!important;margin-bottom:15px!important}.hv-filters label{font-size:12px}.hv-filters input,.hv-filters select{background:#0d2c55;border:1px solid #24659f;height:40px}.hv-clear{padding:10px 6px;font-size:12px}
+.hv-table-wrap{border-color:#1275d5!important;box-shadow:0 15px 45px #0003!important}.hv-table{width:100%;min-width:1205px;font-size:11px;table-layout:auto}.hv-table th{background:#08254d;padding:11px 6px;font-size:10px;letter-spacing:.2px;text-transform:uppercase}.hv-table td{padding:7px 6px;height:54px;border-color:#1b4477}.hv-table tbody tr{background:#071c3a}.hv-table tbody tr:nth-child(2n){background:#092041}.hv-table tbody tr:hover{background:#113b6a}.hv-platform{gap:7px}.hv-platform strong{font-size:11px}.hv-platform small{font-size:10px}.hv-logo{width:31px;height:31px;min-width:31px;position:relative;overflow:hidden;background:#08172e}.hv-logo img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;background:#071934;padding:2px}.hv-logo>span{font-size:19px}.hv-email{max-width:148px}.hv-contacts a{width:30px;height:29px}.hv-contacts svg{width:18px;height:18px}.hv-days{padding:7px 7px;font-size:10px}.hv-outlined,.hv-renew,.hv-stop,.hv-resume{font-size:10px;padding:7px 8px;min-height:32px}.hv-renew{background:linear-gradient(120deg,#06ba61,#0a9750)}.hv-stop{background:linear-gradient(120deg,#4e1e34,#30182f)}.hv-footer{border-top:1px solid #124d84}.hv-footnote{margin-top:11px}
+.hv-overlay{padding:0;background:rgba(0,8,22,.72);backdrop-filter:blur(3px)}.hv-drawer{width:min(100%,365px);height:100vh;border-radius:14px 0 0 14px;background:linear-gradient(160deg,#092348,#05152d);border-color:#1686ed;box-shadow:-10px 0 35px #0007}.hv-drawer header{padding:19px 20px}.hv-drawer h2{font-size:20px}.hv-drawer-content{padding:15px 17px}.hv-account-icon{position:relative;overflow:hidden;background:#08192e}.hv-account-icon img{width:100%;height:100%;object-fit:contain}.hv-detail-row{padding:10px 0;grid-template-columns:115px 1fr}.hv-detail-row strong{font-size:12px}.hv-refund{background:#341b36;border-color:#a64076}.hv-projection{background:#112e50;border-color:#2c6493}.hv-detail-hint{font-size:11px;color:#91b6d8;line-height:1.6;margin-top:12px}
+@media(max-width:1350px){.hv-sidebar{width:180px;min-width:180px}.hv-root{padding:12px!important}.hv-table{min-width:1220px}}
+@media(max-width:880px){.hv-sidebar{width:62px;min-width:62px;padding:16px 5px}.hv-sidebar nav a{justify-content:center;font-size:20px}.hv-sidebar nav a span,.hv-brand>span:not(.hv-brand-icon),.hv-sidebar-bottom{display:none}.hv-brand{padding:0;justify-content:center}.hv-root{padding:12px!important}.hv-topbar{padding:0 12px}.hv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.hv-head h1{font-size:20px}.hv-head-icon{width:38px;height:38px;font-size:20px}.hv-kpis article{padding:9px!important;gap:7px;min-height:81px}.hv-kpi-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.hv-kpis strong{font-size:19px}.hv-sidebar{width:48px;min-width:48px}.hv-brand-icon{width:30px;height:30px}.hv-root{padding:8px!important}.hv-topbar{font-size:10px}.hv-online{display:none}.hv-drawer{width:min(100vw,365px)}}
+
+/* V3 - modal idéntico en comportamiento: centrado, no panel a la derecha */
+.hv-overlay{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(0,8,26,.75)!important;backdrop-filter:blur(5px)!important}
+.hv-overlay[hidden]{display:none!important}
+.hv-drawer{width:min(100%,465px)!important;max-width:465px!important;height:auto!important;max-height:calc(100vh - 36px)!important;overflow-y:auto!important;border-radius:15px!important;border:1px solid #158dfc!important;background:linear-gradient(165deg,#08264c,#061730 85%)!important;box-shadow:0 0 0 1px #053f79,0 25px 90px #000c,0 0 26px #057dfa55!important}
+.hv-drawer header{padding:18px 22px!important;background:#071d39!important;border-bottom:1px solid #23649a!important;position:sticky;top:0;z-index:1}
+.hv-drawer h2{font-size:21px!important;font-weight:800!important}
+.hv-drawer-content{padding:15px 19px 19px!important}
+.hv-account{gap:12px;padding-bottom:14px}
+.hv-account-icon{width:55px;height:55px;min-width:55px;border-radius:11px}
+.hv-account strong{font-size:18px}.hv-account small{font-size:12px}
+.hv-status{background:#075f3e;border:1px solid #129865;border-radius:999px;padding:7px 12px;color:#8fffc8}
+.hv-details{padding:8px 0}
+.hv-detail-row{display:grid;grid-template-columns:44% 1fr;gap:9px;padding:8px 6px;font-size:12px;align-items:center;border-bottom:1px solid #1a426f}
+.hv-detail-row span{display:flex;align-items:center;gap:9px;color:#aec8e7}
+.hv-detail-row span i{font-size:16px;font-style:normal;display:inline-grid;place-items:center;width:18px;color:#cce7ff}
+.hv-detail-row strong{font-size:12px;overflow-wrap:anywhere;color:#e6f3ff}
+.hv-refund-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:9px}
+.hv-refund,.hv-projection{margin:0!important;padding:13px!important;min-height:116px;box-shadow:0 0 15px #0003}
+.hv-refund>div,.hv-projection>div{display:flex;flex-direction:column;gap:7px}
+.hv-refund span,.hv-projection span{font-size:12px;font-weight:750}
+.hv-refund strong,.hv-projection strong{font-size:21px;font-weight:800}
+.hv-refund small,.hv-projection small{font-size:11px}
+.hv-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.hv-detail-actions .hv-full{width:100%;margin:0;min-height:43px;font-size:12px}
+.hv-detail-no-renovar{margin:0}.hv-detail-hint{text-align:center;margin:11px 0 0;color:#8eadd0}
+.hv-table{min-width:1440px!important;font-size:12px!important}.hv-table th{font-size:11px!important}.hv-table td{font-size:12px!important}
+.hv-contacts{gap:6px}.hv-contacts a{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;height:35px!important;padding:0 10px!important;color:#fff!important;border-radius:8px!important;font-weight:750!important;font-size:11px!important;white-space:nowrap}
+.hv-contacts svg{height:17px;width:17px;flex:none}.hv-wa{background:linear-gradient(135deg,#0bd668,#079749)!important}.hv-tg{background:linear-gradient(135deg,#12a5ff,#0971df)!important}
+.hv-table .hv-outlined,.hv-table .hv-renew,.hv-table .hv-stop,.hv-table .hv-resume{font-size:11px!important;padding:8px 10px!important;min-height:35px!important}
+.hv-renew-dialog{width:min(100%,485px)!important;height:auto!important;max-height:92vh!important;border-radius:14px!important}
+@media(max-width:550px){.hv-overlay{padding:10px!important}.hv-drawer{max-height:calc(100vh - 20px)!important}.hv-refund-grid{grid-template-columns:1fr 1fr}.hv-refund strong,.hv-projection strong{font-size:16px}.hv-drawer-content{padding:12px!important}}
+
+/* V4: detalle aprobado: modal centrado, lectura vertical y dos tarjetas */
+.hv-overlay#hvOverlay{align-items:center!important;justify-content:center!important}
+#hvOverlay .hv-drawer{width:min(100%,540px)!important;max-width:540px!important;max-height:calc(100dvh - 26px)!important;border:2px solid #088cff!important;border-radius:19px!important;background:linear-gradient(160deg,#061e3f,#04152e)!important;box-shadow:0 0 28px #0078ff40,0 24px 85px #000c!important}
+#hvOverlay .hv-drawer header{padding:22px 25px!important;background:#061b38!important}
+#hvOverlay .hv-drawer h2{font-size:25px!important}
+#hvOverlay .hv-drawer-content{padding:21px 25px 24px!important}
+#hvOverlay .hv-account{padding-bottom:20px;gap:15px}
+#hvOverlay .hv-account-icon{width:68px;height:68px;min-width:68px;border-radius:13px}
+#hvOverlay .hv-account strong{font-size:23px}
+#hvOverlay .hv-account small{font-size:14px}
+#hvOverlay .hv-status{padding:8px 13px;font-size:13px;color:#50f9a2;background:#063f31}
+#hvOverlay .hv-details{padding:14px 0 9px}
+#hvOverlay .hv-detail-row{grid-template-columns:46% minmax(0,1fr);min-height:48px;padding:12px 4px;font-size:14px;gap:12px}
+#hvOverlay .hv-detail-row span{font-size:14px}
+#hvOverlay .hv-detail-row strong{font-size:14px}
+.hv-detail-feature-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:12px}
+.hv-detail-feature{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px 13px;align-items:center;padding:18px 17px;border:1px solid;border-radius:13px}
+.hv-detail-refund{border-color:#ec3798;background:linear-gradient(110deg,#34172f,#261a37)}
+.hv-detail-days{border-color:#088ffe;background:linear-gradient(110deg,#082e56,#081f45)}
+.hv-feature-icon{font-size:29px;font-weight:800;text-align:center;color:#eaf3ff}
+.hv-detail-days .hv-feature-icon{color:#49b7ff}
+.hv-feature-main{display:flex;flex-direction:column;gap:4px}
+.hv-feature-main span{font-size:16px;color:#e6f1ff}
+.hv-feature-main strong{font-size:24px;font-weight:800;color:#fff}
+.hv-detail-feature small{grid-column:2;color:#bdd0e9;font-size:12px;line-height:1.5}
+.hv-detail-current-status{border-top:1px solid #275385;margin-top:18px;padding:18px 5px;display:grid;grid-template-columns:28px 38% 1fr;align-items:start;gap:8px;font-size:15px}
+.hv-current-status-icon{font-size:21px;color:#a8caff}
+.hv-detail-current-status>div{display:flex;flex-direction:column;gap:7px}
+.hv-detail-current-status strong{color:#20e69c;font-size:17px}
+.hv-detail-current-status small{color:#b5cdea;font-size:12px}
+.hv-detail-actions-v4{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+.hv-edit-pending{grid-column:1/-1;min-height:49px;border:1px solid #159aff;border-radius:10px;background:linear-gradient(110deg,#0951ad,#0769ee);color:#d7e9ff;font-size:15px;font-weight:800;opacity:.68;cursor:not-allowed}
+.hv-detail-actions-v4 .hv-renew,.hv-detail-actions-v4 .hv-stop,.hv-detail-actions-v4 .hv-resume{min-height:44px!important;font-size:13px!important}
+@media(max-width:540px){#hvOverlay .hv-drawer h2{font-size:21px!important}#hvOverlay .hv-drawer-content{padding:14px!important}#hvOverlay .hv-detail-row span,#hvOverlay .hv-detail-row strong{font-size:12px}.hv-feature-main strong{font-size:20px}}
+
+/* Detalle final: sin precio ni acciones de renovación dentro del modal */
+#hvOverlay .hv-detail-actions-v4{grid-template-columns:1fr!important}
+#hvOverlay .hv-edit-pending{grid-column:1!important;width:100%;opacity:.7}
+#hvOverlay .hv-contact-row{align-items:center}
+#hvOverlay .hv-detail-contact-links{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+#hvOverlay .hv-detail-contact-links a{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;text-decoration:none;overflow-wrap:anywhere;color:#fff;padding:7px 9px;border-radius:9px;max-width:100%}
+#hvOverlay .hv-detail-contact-links svg{width:20px;height:20px;flex:none}
+#hvOverlay .hv-detail-wa{background:#075b3b;border:1px solid #0dac69}
+#hvOverlay .hv-detail-tg{background:#07549d;border:1px solid #1993ff}
+#hvOverlay .hv-detail-contact-links a:hover{filter:brightness(1.18)}
+
+
+/* StreamingWeb / HistorialVentas: ajuste de ancho a zoom 100% */
+/* Pegar al FINAL de wwwroot/css/historial-ventas.css */
+@media (min-width: 1400px) {
+  .hv-shell, .hv-main, .hv-root { min-width: 0 !important; }
+  .hv-root { padding: 12px !important; }
+  .hv-table-wrap { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; }
+  .hv-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    font-size: 11px !important;
+  }
+  .hv-table th, .hv-table td {
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 8px 4px !important;
+    font-size: 11px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hv-table th { font-size: 9px !important; letter-spacing: 0 !important; }
+  .hv-table th:nth-child(1) { width: 10%; }
+  .hv-table th:nth-child(2) { width: 7%; }
+  .hv-table th:nth-child(3) { width: 7%; }
+  .hv-table th:nth-child(4) { width: 3.5%; }
+  .hv-table th:nth-child(5) { width: 12%; }
+  .hv-table th:nth-child(6) { width: 7%; }
+  .hv-table th:nth-child(7) { width: 7%; }
+  .hv-table th:nth-child(8) { width: 7%; }
+  .hv-table th:nth-child(9) { width: 5.5%; }
+  .hv-table th:nth-child(10) { width: 10%; }
+  .hv-table th:nth-child(11) { width: 7%; }
+  .hv-table th:nth-child(12) { width: 7%; }
+  .hv-table th:nth-child(13) { width: 10%; }
+  .hv-platform { gap: 4px !important; min-width: 0; }
+  .hv-logo { width: 27px !important; height: 27px !important; min-width: 27px !important; }
+  .hv-platform strong, .hv-platform small { font-size: 10px !important; }
+  .hv-email { display: block !important; width: 100%; max-width: 100% !important; }
+  .hv-contacts { min-width: 0; gap: 3px !important; }
+  .hv-contacts a { min-width: 0; max-width: 100%; height: 31px !important; padding: 0 6px !important; font-size: 10px !important; gap: 3px !important; overflow: hidden; }
+  .hv-contacts svg { width: 15px !important; height: 15px !important; }
+  .hv-table .hv-outlined, .hv-table .hv-renew,
+  .hv-table .hv-stop, .hv-table .hv-resume {
+    width: 100%; max-width: 100%; min-width: 0;
+    padding: 6px 3px !important; font-size: 10px !important;
+    min-height: 32px !important; gap: 2px;
+  }
+  .hv-inline-form { width: 100%; }
+  .hv-days { padding: 6px 4px !important; font-size: 10px !important; }
+}
+/* En pantallas más estrechas, permitir desplazamiento en la tabla,
+   evitando que sus botones queden recortados. */
+@media (max-width: 1399px) {
+  .hv-table-wrap { overflow-x: auto !important; }
+}
+
+/* V5 - Detalle de venta adaptado al alto real de pantalla (zoom 100%).
+   Solo modifica el modal #hvOverlay; la tabla del historial no cambia. */
+#hvOverlay.hv-overlay {
+  padding: 12px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+#hvOverlay .hv-drawer {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(100%, 510px) !important;
+  max-width: 510px !important;
+  height: auto !important;
+  max-height: calc(100vh - 24px) !important;
+  max-height: calc(100dvh - 24px) !important;
+  overflow: hidden !important;
+}
+#hvOverlay .hv-drawer > header {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  padding: 13px 19px !important;
+  z-index: 2;
+}
+#hvOverlay .hv-drawer h2 {
+  font-size: 21px !important;
+}
+#hvOverlay .hv-drawer-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #47719a #071a33;
+  padding: 12px 19px 16px !important;
+}
+#hvOverlay .hv-account { padding-bottom: 10px !important; gap: 10px !important; }
+#hvOverlay .hv-account-icon { width: 51px !important; height: 51px !important; min-width: 51px !important; }
+#hvOverlay .hv-account strong { font-size: 18px !important; }
+#hvOverlay .hv-account small { font-size: 12px !important; }
+#hvOverlay .hv-status { padding: 5px 10px !important; font-size: 11px !important; }
+#hvOverlay .hv-details { padding: 4px 0 !important; }
+#hvOverlay .hv-detail-row {
+  min-height: 0 !important;
+  grid-template-columns: 46% minmax(0, 1fr) !important;
+  gap: 8px !important;
+  padding: 7px 2px !important;
+}
+#hvOverlay .hv-detail-row span,
+#hvOverlay .hv-detail-row strong { font-size: 12px !important; }
+#hvOverlay .hv-detail-row span i { font-size: 14px !important; }
+#hvOverlay .hv-detail-contact-links a { font-size: 11px !important; padding: 5px 7px !important; }
+#hvOverlay .hv-detail-contact-links svg { width: 17px !important; height: 17px !important; }
+#hvOverlay .hv-detail-feature-grid { gap: 8px !important; margin-top: 8px !important; }
+#hvOverlay .hv-detail-feature {
+  grid-template-columns: 28px minmax(0,1fr) !important;
+  gap: 3px 9px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+}
+#hvOverlay .hv-feature-icon { font-size: 21px !important; }
+#hvOverlay .hv-feature-main { gap: 2px !important; }
+#hvOverlay .hv-feature-main span { font-size: 12px !important; }
+#hvOverlay .hv-feature-main strong { font-size: 19px !important; }
+#hvOverlay .hv-detail-feature small { font-size: 10px !important; line-height: 1.3 !important; }
+#hvOverlay .hv-detail-current-status {
+  margin-top: 10px !important;
+  padding: 10px 3px !important;
+  grid-template-columns: 24px 38% minmax(0,1fr) !important;
+  gap: 7px !important;
+  font-size: 12px !important;
+}
+#hvOverlay .hv-detail-current-status strong { font-size: 13px !important; }
+#hvOverlay .hv-detail-current-status small { font-size: 11px !important; }
+#hvOverlay .hv-edit-pending { min-height: 40px !important; font-size: 12px !important; }
+#hvOverlay .hv-detail-hint { font-size: 10px !important; margin: 7px 0 0 !important; }
+@media (max-width: 540px) {
+  #hvOverlay.hv-overlay { padding: 7px !important; }
+  #hvOverlay .hv-drawer { max-height: calc(100dvh - 14px) !important; width: 100% !important; }
+  #hvOverlay .hv-drawer > header { padding: 11px 13px !important; }
+  #hvOverlay .hv-drawer-content { padding: 10px 12px 13px !important; }
+  #hvOverlay .hv-detail-row { grid-template-columns: 41% minmax(0,1fr) !important; }
+}
+
+
+/* V6: Devolucion y dias restantes en dos tarjetas horizontales */
+#hvOverlay .hv-detail-feature-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+}
+#hvOverlay .hv-detail-feature {
+  min-width: 0 !important;
+  min-height: 105px !important;
+  align-content: center !important;
+  grid-template-columns: 24px minmax(0, 1fr) !important;
+  gap: 4px 7px !important;
+  padding: 12px 10px !important;
+}
+#hvOverlay .hv-detail-feature .hv-feature-icon {
+  font-size: 20px !important;
+}
+#hvOverlay .hv-detail-feature .hv-feature-main {
+  min-width: 0 !important;
+}
+#hvOverlay .hv-detail-feature .hv-feature-main span {
+  font-size: 12px !important;
+}
+#hvOverlay .hv-detail-feature .hv-feature-main strong {
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere !important;
+}
+#hvOverlay .hv-detail-feature small {
+  grid-column: 2 !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+@media (max-width: 390px) {
+  #hvOverlay .hv-detail-feature-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* CORRECCION 2026-10-28: mostrar las 15 columnas sin cortar Renovar/No renovar. */
+@media (min-width: 1400px) {
+ .hv-table-wrap { overflow-x: auto !important; }
+ .hv-table { width: 100% !important; min-width: 1270px !important; table-layout: fixed !important; }
+ .hv-table th, .hv-table td { min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px !important; padding-right: 4px !important; }
+ .hv-table th:nth-child(1){width:8% !important}
+ .hv-table th:nth-child(2){width:7% !important}
+ .hv-table th:nth-child(3){width:7% !important}
+ .hv-table th:nth-child(4){width:3% !important}
+ .hv-table th:nth-child(5){width:10% !important}
+ .hv-table th:nth-child(6){width:6% !important}
+ .hv-table th:nth-child(7){width:6% !important}
+ .hv-table th:nth-child(8){width:6% !important}
+ .hv-table th:nth-child(9){width:5% !important}
+ .hv-table th:nth-child(10){width:9% !important}
+ .hv-table th:nth-child(11){width:10% !important}
+ .hv-table th:nth-child(12){width:7% !important}
+ .hv-table th:nth-child(13){width:5% !important}
+ .hv-table th:nth-child(14){width:5% !important}
+ .hv-table th:nth-child(15){width:6% !important}
+ .hv-table .hv-detail-button, .hv-table .hv-renew-button, .hv-table .hv-stop, .hv-table .hv-resume { width:100% !important; font-size:10px !important; padding:6px 2px !important; }
+ .hv-table .hv-inline-form { width:100% !important; }
+ .hv-table .sc-columna-fecha, .hv-table .sc-columna-nota { min-width:0 !important; max-width:none !important; }
+ .hv-table .sc-fecha-boton, .hv-table .sc-comentario-boton { max-width:100% !important; width:100% !important; overflow:hidden; text-overflow:ellipsis; }
+}
+@media (max-width:1399px){
+ .hv-table-wrap { overflow-x:auto !important; scrollbar-width:thin; }
+ .hv-table { min-width:1450px !important; }
+}
+
+
+/* CORRECCION PUNTUAL - MENU DE REGISTRO DE VENTAS
+   Usa solo clases hv-* para no modificar Clientes ni otras paginas. */
+@media (min-width: 881px) {
+  .hv-shell .hv-sidebar {
+    width: 245px !important;
+    min-width: 245px !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    box-sizing: border-box !important;
+  }
+}
+.hv-shell .hv-sidebar .hv-nav-separator {
+  display: block;
+  width: calc(100% - 8px);
+  height: 1px;
+  margin: 15px 4px 13px;
+  padding: 0;
+  border: 0;
+  background: #1c3a5f;
+  opacity: 1;
+}
+.hv-shell .hv-sidebar .hv-nav-pending {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  color: #7994b8;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.hv-shell .hv-sidebar .hv-nav-pending > span { flex: 0 0 auto; }
+.hv-shell .hv-sidebar .hv-nav-pending small {
+  margin-left: auto;
+  color: #708bad;
+  font-size: 10px;
+}
+.hv-shell .hv-sidebar .hv-logout {
+  margin-top: auto !important;
+  padding-top: 16px;
+  width: 100%;
+}
+.hv-shell .hv-sidebar .hv-logout form { margin: 0; width: 100%; }
+.hv-shell .hv-sidebar .hv-logout button[type="submit"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+  width: 100% !important;
+  min-height: 50px;
+  padding: 12px 9px !important;
+  border-radius: 10px !important;
+  border: 1px solid #662b51 !important;
+  background: #32192f !important;
+  color: #ff607d !important;
+  font: 700 13px 'Segoe UI', Arial, sans-serif !important;
+  cursor: pointer;
+}
+.hv-shell .hv-sidebar .hv-logout button[type="submit"]:hover {
+  border-color: #a73b62 !important;
+  background: #49203c !important;
+  color: #fff !important;
+}
+@media (max-width: 880px) {
+  .hv-shell .hv-sidebar .hv-nav-pending small { display: none; }
+  .hv-shell .hv-sidebar .hv-logout button[type="submit"] {
+    font-size: 10px !important;
+    line-height: 1.2;
+    padding: 8px 2px !important;
+  }
+}
+
+
+/* PAGINACION DE REGISTRO DE VENTAS (mismo estilo que Cuentas Streaming) */
+.hv-footer-paginado{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hv-paginas{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.hv-paginas[hidden]{display:none!important}
+.hv-numero-pagina{min-width:32px;height:34px;padding:0 9px;border-radius:7px;border:1px solid #245587;background:#0b294f;color:#d5e8ff;font:600 12px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.hv-numero-pagina:hover:not(:disabled){border-color:#209bff;background:#164478}
+.hv-numero-pagina.actual{background:linear-gradient(115deg,#0795ed,#176bf4);border-color:#218fff;color:#fff;font-weight:800}
+.hv-numero-pagina:disabled{opacity:.35;cursor:default}
+@media(max-width:600px){.hv-footer-paginado{justify-content:center}.hv-paginas{justify-content:center}}
+
+
+/* Ajuste 100% de pantalla: SOLO Registro de ventas.
+   Los paneles superiores y la paginacion permanecen visibles;
+   las filas excedentes se desplazan dentro de la tabla. */
+@media (min-height: 520px) and (min-width: 881px) {
+  html:has(.hv-shell), body:has(.hv-shell) {
+    height: 100%;
+    overflow: hidden !important;
+  }
+  .hv-shell {
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    align-items: stretch;
+  }
+  .hv-shell .hv-sidebar {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto;
+  }
+  .hv-shell .hv-main {
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .hv-shell .hv-topbar { flex: 0 0 auto; }
+  .hv-shell .hv-root {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 10px 12px 7px !important;
+  }
+  .hv-shell .hv-head { flex: 0 0 auto; margin-bottom: 9px !important; padding: 10px 14px !important; }
+  .hv-shell .hv-kpis { flex: 0 0 auto; margin-bottom: 9px !important; }
+  .hv-shell .hv-kpis article { min-height: 68px !important; padding: 9px 12px !important; }
+  .hv-shell .hv-filters { flex: 0 0 auto; margin-bottom: 9px !important; padding: 9px 12px !important; }
+  .hv-shell .sc-alerta-cobros, .hv-shell .sc-proximos { flex: 0 0 auto; margin-top: 5px !important; margin-bottom: 9px !important; }
+  .hv-shell .hv-table-wrap {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .hv-shell .hv-table-scroll {
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    width: 100%;
+    overflow: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: #3774ad #071b37;
+  }
+  .hv-shell .hv-table-scroll .hv-table { margin: 0; }
+  .hv-shell .hv-table-scroll .hv-table thead th { position: sticky; top: 0; z-index: 2; }
+  .hv-shell .hv-footer-paginado {
+    flex: 0 0 auto !important;
+    padding: 9px 12px !important;
+    min-height: 48px;
+  }
+  .hv-shell .hv-footnote {
+    flex: 0 0 auto !important;
+    margin: 5px 0 0 !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+}
+/* Fuera del modo pantalla completa se mantiene desplazamiento normal. */
+.hv-table-scroll { overflow-x: auto; }
+
+
+/* ==========================================================
+   StreamingControl - Restaurar ventana moderna de renovacion
+   Afecta exclusivamente a #hvRenewOverlay.
+   ========================================================== */
+#hvRenewOverlay.hv-overlay { z-index: 100100 !important; align-items: center !important; justify-content: center !important; padding: 14px !important; background: rgba(0,8,25,.80) !important; }
+#hvRenewOverlay[hidden], #hvRenewOverlay [hidden] { display: none !important; }
+#hvRenewOverlay .sc-renew-modern {
+  box-sizing: border-box !important; display: flex !important; flex-direction: column !important;
+  width: min(100%,540px) !important; max-width: 540px !important;
+  height: auto !important; max-height: calc(100dvh - 28px) !important;
+  margin: auto !important; overflow: hidden !important;
+  border: 1px solid #168dff !important; border-radius: 16px !important;
+  background: linear-gradient(145deg,#09264a,#06172f 82%) !important;
+  color: #f1f7ff !important; font-family: 'Segoe UI',Arial,sans-serif !important;
+  box-shadow: 0 26px 85px #000b,0 0 0 1px #07539d !important;
+}
+#hvRenewOverlay .sc-renew-modern * { box-sizing: border-box; }
+#hvRenewOverlay .sc-renew-modern > header {
+  flex: 0 0 auto !important; position: static !important; padding: 17px 20px !important;
+  border-bottom: 1px solid #234b79 !important; background: #071e3c !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+}
+#hvRenewOverlay .sc-renew-modern header h2 { margin: 0 !important; font-size: 21px !important; font-weight: 800 !important; color: #f6faff !important; }
+#hvRenewOverlay .sc-renew-modern .hv-close { color: #b8d6f6 !important; font-size: 26px !important; border: 0 !important; background: transparent !important; cursor: pointer; }
+#hvRenewOverlay .sc-renew-body { padding: 17px 20px 20px !important; overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a74af #071b37; }
+#hvRenewOverlay .sc-renew-client { font-size: 13px !important; color: #bfd7f1 !important; margin: 0 0 12px !important; }
+#hvRenewOverlay .sc-renew-info { border: 1px solid #2a619d; border-radius: 10px; background: #092e54; padding: 10px 12px; display: grid; gap: 7px; margin-bottom: 14px; }
+#hvRenewOverlay .sc-renew-info > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #b9d4f2; }
+#hvRenewOverlay .sc-renew-info strong { color: #fff; font-size: 13px; text-align: right; }
+#hvRenewOverlay .sc-renew-section-label { font-size: 13px !important; font-weight: 750 !important; margin: 0 0 10px !important; color: #e8f2ff !important; }
+#hvRenewOverlay .sc-renew-choices { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+#hvRenewOverlay .sc-renew-choice { display: flex !important; align-items: flex-start; gap: 10px; min-width: 0; min-height: 100px; padding: 14px 12px; border-radius: 10px; border: 1px solid #3a6999; background: #0a2545; cursor: pointer; transition: border-color .15s, background .15s; }
+#hvRenewOverlay .sc-choice-paid:has(input:checked) { background: #083c39; border-color: #0cda8d; box-shadow: inset 0 0 0 1px #0cda8d44; }
+#hvRenewOverlay .sc-choice-promise:has(input:checked) { background: #3c300e; border-color: #e7ac23; box-shadow: inset 0 0 0 1px #e7ac2344; }
+#hvRenewOverlay .sc-renew-choice input[type=radio] { flex: 0 0 auto; appearance: auto !important; accent-color: #24dca4; width: 18px !important; height: 18px !important; margin: 2px 0 0 !important; padding: 0 !important; border: none !important; }
+#hvRenewOverlay .sc-choice-promise input[type=radio] { accent-color: #ffbf3b; }
+#hvRenewOverlay .sc-renew-choice span { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+#hvRenewOverlay .sc-renew-choice strong { color: #f4faff; font-size: 13px; line-height: 1.35; }
+#hvRenewOverlay .sc-renew-choice small { color: #b7cee8; font-size: 11px; line-height: 1.5; }
+#hvRenewOverlay .sc-renew-fields { display: flex; flex-direction: column; gap: 9px; }
+#hvRenewOverlay .sc-renew-fields[hidden] { display: none !important; }
+#hvRenewOverlay .sc-renew-fields label:not(.sc-renew-check):not(.sc-reserva-label) { display: block; margin: 0 0 5px; font-size: 12px; font-weight: 700; color: #c4ddff; }
+#hvRenewOverlay .sc-renew-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+#hvRenewOverlay .sc-renew-grid > div { min-width: 0; }
+#hvRenewOverlay .sc-renew-fields input:not([type=hidden]):not([type=checkbox]),
+#hvRenewOverlay .sc-renew-fields textarea {
+  display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px;
+  border: 1px solid #3975b1 !important; border-radius: 8px !important;
+  background: #0d3158 !important; color: #f1f8ff !important;
+  padding: 9px 11px !important; font: inherit !important; font-size: 13px !important;
+  margin: 0 !important; outline: none; color-scheme: dark;
+}
+#hvRenewOverlay .sc-renew-fields textarea { resize: vertical; line-height: 1.5; }
+#hvRenewOverlay .sc-renew-fields input:focus, #hvRenewOverlay .sc-renew-fields textarea:focus { border-color: #2aa1ff !important; box-shadow: 0 0 0 2px #1479ce44; }
+#hvRenewOverlay .sc-renew-result { background: #211f21; border: 1px solid #c88b17; border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; margin-top: 4px; }
+#hvRenewOverlay .sc-renew-result-title { color: #ffd34d; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+#hvRenewOverlay .sc-renew-result > div:not(.sc-renew-result-title) { display: flex; align-items: center; justify-content: space-between; gap: 9px; color: #e8e8e8; font-size: 12px; }
+#hvRenewOverlay .sc-renew-result strong { color: #fff; white-space: nowrap; font-size: 13px; }
+#hvRenewOverlay .sc-renew-result .sc-renew-total { border-top: 1px solid #6b5737; padding-top: 11px; color: #ffce39 !important; font-weight: 800; }
+#hvRenewOverlay .sc-renew-result .sc-renew-total strong { color: #fff; background: #08794a; border-radius: 6px; padding: 6px 9px; }
+#hvRenewOverlay .sc-renew-check, #hvRenewOverlay .sc-reserva-label { display: flex; align-items: flex-start; gap: 8px; color: #d5e9ff; font-size: 12px; line-height: 1.45; cursor: pointer; }
+#hvRenewOverlay .sc-renew-check input[type=checkbox], #hvRenewOverlay .sc-reserva-label input[type=checkbox] { margin: 2px 0 0 !important; width: 16px !important; height: 16px !important; flex: 0 0 16px; accent-color: #167cff; }
+#hvRenewOverlay .sc-renew-tip { margin: 0 !important; font-size: 11px !important; color: #a6c4e4 !important; line-height: 1.5 !important; }
+#hvRenewOverlay .hv-actions { margin-top: 7px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+#hvRenewOverlay .hv-actions button { min-height: 40px; border-radius: 8px; font-size: 12px; font-weight: 750; padding: 9px 14px; cursor: pointer; }
+#hvRenewOverlay .hv-actions .hv-outlined { background: #17395d; color: #e5f3ff; border: 1px solid #366697; }
+#hvRenewOverlay .hv-actions .hv-renew { background: linear-gradient(110deg,#07ab6a,#078b55); color: #fff; border: 1px solid #0dc17a; }
+#hvRenewOverlay #scRenewPromiseForm .hv-actions .hv-renew { background: linear-gradient(110deg,#098af8,#1957e7); border-color: #2b99ff; }
+@media(max-width:570px) {
+  #hvRenewOverlay .sc-renew-modern { width: 100% !important; }
+  #hvRenewOverlay .sc-renew-body { padding: 12px !important; }
+  #hvRenewOverlay .sc-renew-modern > header { padding: 12px 14px !important; }
+  #hvRenewOverlay .sc-renew-modern header h2 { font-size: 18px !important; }
+  #hvRenewOverlay .sc-renew-choices { grid-template-columns: 1fr; gap: 7px; }
+  #hvRenewOverlay .sc-renew-choice { min-height: 60px; padding: 10px; }
+}
+
+/* Correccion localizada: modal Editar venta y selector (28-10-2026).
+   No modifica menues, tabla, renovaciones ni otros modales. */
+#hvEditOverlay.hv-overlay,#hvEditSelector.hv-overlay{position:fixed!important;inset:0!important;z-index:120000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:18px!important;background:rgba(0,9,25,.82)!important;backdrop-filter:blur(5px)}
+#hvEditOverlay[hidden],#hvEditSelector[hidden]{display:none!important}
+#hvEditOverlay *,#hvEditSelector *{box-sizing:border-box}
+#hvEditOverlay .hv-edit-dialog{display:flex;flex-direction:column;width:min(1120px,96vw);max-height:calc(100dvh - 36px);min-width:0;overflow:hidden;background:linear-gradient(165deg,#08254a,#06172f);border:1px solid #168bff;border-radius:16px;box-shadow:0 26px 75px #000b;color:#edf6ff;font:13px 'Segoe UI',Arial,sans-serif}
+#hvEditOverlay .hv-edit-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:#071d3a;border-bottom:1px solid #245a8e}
+#hvEditOverlay .hv-edit-heading{display:flex;align-items:center;gap:12px}
+#hvEditOverlay .hv-edit-emblem,#hvEditSelector .hv-select-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;background:#0b4c92;border-radius:11px;color:white;font-size:23px}
+#hvEditOverlay .hv-edit-head h2,#hvEditSelector .hv-select-head h2{margin:0;font-size:21px;color:#fff;font-weight:800}
+#hvEditOverlay .hv-edit-head p,#hvEditSelector .hv-select-head p{margin:4px 0 0;color:#9fc5e9;font-size:12px}
+#hvEditOverlay .hv-close,#hvEditSelector .hv-close{border:0;background:transparent;color:#c8e2ff;font-size:27px;cursor:pointer;line-height:1;padding:2px 5px}
+#hvEditOverlay .hv-edit-body{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 22px 20px;scrollbar-width:thin;scrollbar-color:#3977ad #091d3b}
+#hvEditOverlay .hv-edit-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+#hvEditOverlay .hv-edit-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+#hvEditOverlay .hv-edit-side{grid-column:1/-1;min-width:0;display:grid;gap:12px}
+#hvEditOverlay .hv-edit-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;font-weight:700;color:#c6ddf7}
+#hvEditOverlay label.hv-edit-field{display:flex;flex-direction:column;gap:6px}
+#hvEditOverlay .hv-edit-field label{display:block;color:#bedafa;font-size:12px;font-weight:700}
+#hvEditOverlay .hv-edit-field input,#hvEditOverlay .hv-edit-field select,#hvEditOverlay .hv-edit-account-pick,#hvEditOverlay .hv-edit-platform{width:100%;max-width:100%;min-height:39px;min-width:0;padding:9px 11px;border:1px solid #316da8;border-radius:8px;background:#102f54;color:#ecf7ff;font:inherit;outline:none}
+#hvEditOverlay .hv-edit-field input:focus,#hvEditOverlay .hv-edit-field select:focus{border-color:#23a9ff}
+#hvEditOverlay .hv-edit-account-pick{display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}
+#hvEditOverlay .hv-edit-platform{display:flex;gap:8px;align-items:center;color:#bcd8f7}
+#hvEditOverlay .hv-edit-platform img{width:24px;height:24px;object-fit:contain}
+#hvEditOverlay .hv-edit-platform img[hidden]{display:none}
+#hvEditOverlay .hv-edit-contact{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #214d78;border-radius:10px;background:#092747;padding:10px 12px;color:#adcee9;font-size:12px;min-width:0}
+#hvEditOverlay .hv-edit-contact-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+#hvEditOverlay .hv-edit-contact-buttons a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;min-width:0;min-height:34px;border-radius:8px;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
+#hvEditOverlay #hvEditWaLink{background:#087f4d;border:1px solid #0bc67b}
+#hvEditOverlay #hvEditTgLink{background:#0b6eb4;border:1px solid #1da1ed}
+#hvEditOverlay .hv-edit-contact-buttons svg{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex:none!important;display:block!important}
+#hvEditOverlay .hv-edit-currencies{display:flex;gap:7px;min-height:39px}
+#hvEditOverlay .hv-edit-currencies button{flex:1;padding:8px 5px;border:1px solid #356c9f;border-radius:8px;background:#112d4d;color:#c4dffa;font:inherit;cursor:pointer}
+#hvEditOverlay .hv-edit-currencies button.active{background:#0c61af;border-color:#22a7fc;color:#fff;font-weight:800}
+#hvEditOverlay .hv-edit-price{display:flex;align-items:center;gap:4px;min-width:0}
+#hvEditOverlay .hv-edit-price span{padding:10px 8px;background:#0c365d;border-radius:7px;color:#8fd7ff}
+#hvEditOverlay .hv-edit-price input{flex:1;min-width:0}
+#hvEditOverlay .hv-edit-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#hvEditOverlay .hv-edit-summary{margin-top:15px;border:1px solid #1b71c6;border-radius:11px;padding:13px 15px;background:#092849}
+#hvEditOverlay .hv-edit-summary-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+#hvEditOverlay .hv-edit-summary-head>span{font-size:22px;color:#35afff}
+#hvEditOverlay .hv-edit-summary-head strong{display:block;font-size:15px;color:#fff}
+#hvEditOverlay .hv-edit-summary-head small{display:block;color:#8fbce0;margin-top:2px}
+#hvEditOverlay .hv-edit-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#hvEditOverlay .hv-edit-tiles>div{border:1px solid #2b6093;background:#0f3155;border-radius:8px;padding:9px;min-width:0}
+#hvEditOverlay .hv-edit-tiles small{display:block;color:#a7c9ed;font-size:11px;margin-bottom:3px}
+#hvEditOverlay .hv-edit-tiles strong{display:block;color:#fff;font-size:15px;overflow-wrap:anywhere}
+#hvEditOverlay .hv-edit-notice{color:#aac9e8;font-size:11px;line-height:1.5;margin:13px 0}
+#hvEditOverlay .hv-edit-error{padding:10px 12px;margin-bottom:12px;border:1px solid #e34e75;background:#4a2139;border-radius:8px;color:#ffe1e6}
+#hvEditOverlay .hv-edit-error[hidden]{display:none}
+#hvEditOverlay .hv-edit-footer{position:sticky;bottom:-20px;display:flex;justify-content:flex-end;gap:10px;padding:12px 0 0;background:#061a34}
+#hvEditOverlay .hv-edit-cancel,#hvEditSelector .hv-edit-cancel{padding:10px 15px;border:1px solid #456b94;background:#203b59;border-radius:8px;color:#edf5ff;cursor:pointer;font:inherit}
+#hvEditOverlay .hv-edit-save,#hvEditSelector .hv-edit-save{padding:10px 17px;background:linear-gradient(110deg,#087ce6,#1b58e5);border:1px solid #238fff;border-radius:8px;color:white;cursor:pointer;font:inherit;font-weight:700}
+#hvEditOverlay .hv-edit-save:disabled,#hvEditSelector .hv-edit-save:disabled{opacity:.5;cursor:not-allowed}
+#hvEditSelector .hv-edit-select-dialog{display:flex;flex-direction:column;width:min(930px,96vw);max-height:calc(100dvh - 36px);overflow:hidden;background:#081f3e;color:#fff;border:1px solid #178aff;border-radius:15px;box-shadow:0 24px 75px #000c;font:13px 'Segoe UI',Arial,sans-serif}
+#hvEditSelector .hv-select-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #265e94}
+#hvEditSelector .hv-select-heading{display:flex;align-items:center;gap:11px}
+#hvEditSelector .hv-edit-select-body{padding:17px 20px;overflow:auto;min-height:0}
+#hvEditSelector .hv-select-search-label{display:block;font-size:12px;color:#bcd9f7;margin-bottom:7px}
+#hvEditSelector #hvEditSearch{display:block;width:100%;height:43px;padding:10px 13px;border:1px solid #2694e9;border-radius:8px;background:#12365e;color:#fff;font:inherit}
+#hvEditSelector .hv-edit-select-scroll{max-height:48vh;overflow:auto;margin-top:14px;border:1px solid #225486;border-radius:9px}
+#hvEditSelector table{width:100%;border-collapse:collapse;min-width:660px}
+#hvEditSelector th,#hvEditSelector td{padding:10px 8px;border-bottom:1px solid #214368;text-align:left;font-size:12px}
+#hvEditSelector th{background:#0d315a;color:#acccec;white-space:nowrap}
+#hvEditSelector tbody tr:hover{background:#143b62}
+#hvEditSelector .hv-select-list-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;font-size:12px;color:#b8d5f0}
+#hvEditSelector .hv-select-pagination{display:flex;align-items:center;gap:8px}
+#hvEditSelector .hv-select-pagination button{background:#10355e;color:#fff;border:1px solid #32618c;border-radius:6px;padding:5px 10px;cursor:pointer}
+#hvEditSelector .hv-edit-select-hint{font-size:11px;line-height:1.5;color:#a0c8e8;margin:12px 0 0}
+#hvEditSelector .hv-edit-select-dialog>footer{flex:none;display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid #265180}
+@media(max-width:750px){#hvEditOverlay .hv-edit-three,#hvEditOverlay .hv-edit-top{grid-template-columns:repeat(2,minmax(0,1fr))}#hvEditOverlay .hv-edit-contact{grid-column:1/-1}#hvEditOverlay .hv-edit-side{grid-column:1/-1}#hvEditOverlay .hv-edit-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#hvEditOverlay.hv-overlay,#hvEditSelector.hv-overlay{padding:7px!important}#hvEditOverlay .hv-edit-dialog,#hvEditSelector .hv-edit-select-dialog{max-height:calc(100dvh - 14px)}#hvEditOverlay .hv-edit-head,#hvEditOverlay .hv-edit-body{padding:12px}#hvEditOverlay .hv-edit-three,#hvEditOverlay .hv-edit-top,#hvEditOverlay .hv-edit-bottom{grid-template-columns:1fr}#hvEditOverlay .hv-edit-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#hvEditOverlay .hv-edit-contact-buttons{margin-left:0}}
+/* StreamingControl - Editar venta con el mismo diseño de Registrar venta.
+   Pegar al FINAL de wwwroot/css/historial-ventas.css.
+   Afecta únicamente al modal #hvEditOverlay. */
+
+#hvEditOverlay .hv-edit-dialog {
+    width: min(1190px, 98vw) !important;
+    max-width: 1190px !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-color: #118df5 !important;
+    background: linear-gradient(165deg, #082347, #06182f) !important;
+}
+
+#hvEditOverlay .hv-edit-head {
+    padding: 15px 20px !important;
+}
+
+#hvEditOverlay .hv-edit-body {
+    padding: 15px 20px 17px !important;
+    display: block !important;
+}
+
+#hvEditOverlay .hv-edit-top {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px 13px !important;
+    align-items: start !important;
+}
+    /* En Registrar venta, el contacto ocupa la primera columna y
+   los datos de tipo/perfil/PIN y moneda/precio/días, las otras dos. */
+    #hvEditOverlay .hv-edit-top > .hv-edit-contact {
+        grid-column: 1 / 2 !important;
+        grid-row: 2 !important;
+        min-height: 132px;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start;
+        gap: 8px !important;
+    }
+
+        #hvEditOverlay .hv-edit-top > .hv-edit-contact .hv-edit-contact-buttons {
+            margin-left: 0 !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+            gap: 8px;
+        }
+
+#hvEditOverlay .hv-edit-contact-buttons a {
+    justify-content: center !important;
+    min-width: 0;
+}
+
+#hvEditOverlay .hv-edit-contact-buttons svg {
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+    max-height: 18px !important;
+    flex: 0 0 18px !important;
+}
+
+#hvEditOverlay .hv-edit-top > .hv-edit-side {
+    grid-column: 2 / 4 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    min-width: 0;
+}
+
+#hvEditOverlay .hv-edit-side > .hv-edit-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+}
+
+#hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(3),
+#hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(2),
+#hvEditOverlay .hv-edit-top > .hv-edit-field:last-child {
+    grid-row: 3 !important;
+}
+
+#hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(3) {
+    grid-column: 1 !important
+}
+
+#hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(2) {
+    grid-column: 2 !important
+}
+
+#hvEditOverlay .hv-edit-top > .hv-edit-field:last-child {
+    grid-column: 3 !important
+}
+
+#hvEditOverlay .hv-edit-bottom {
+    margin-top: 10px;
+    grid-template-columns: 1fr 2fr !important;
+    gap: 13px !important;
+}
+
+#hvEditOverlay .hv-edit-summary {
+    margin: 11px 0 10px !important;
+    padding: 12px 13px !important;
+    border-color: #1476c7 !important;
+    background: #082346 !important;
+}
+
+#hvEditOverlay .hv-edit-tiles {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+}
+
+    #hvEditOverlay .hv-edit-tiles > div {
+        min-width: 0;
+        min-height: 66px;
+        padding: 10px !important;
+        background: #10335f !important;
+        border-color: #32679b !important;
+    }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(2),
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(5) {
+            background: #073d36 !important;
+            border-color: #13765a !important;
+        }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(3) {
+            background: #29271a !important;
+            border-color: #75611e !important;
+        }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(6) {
+            background: #38204c !important;
+            border-color: #8c4197 !important;
+        }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(2) strong,
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(5) strong {
+            color: #38ecaf !important
+        }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(3) strong {
+            color: #ffd046 !important
+        }
+
+        #hvEditOverlay .hv-edit-tiles > div:nth-child(6) strong {
+            color: #efb8ff !important
+        }
+
+#hvEditOverlay .hv-edit-footer {
+    padding-top: 12px !important;
+    margin-top: 10px;
+    border-top: 1px solid #1e456e;
+}
+
+#hvEditOverlay .hv-edit-notice {
+    margin: 8px 0 !important;
+    color: #b1c9e3 !important
+}
+
+@media (max-width: 950px) {
+    #hvEditOverlay .hv-edit-tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important
+    }
+
+    #hvEditOverlay .hv-edit-top > .hv-edit-contact {
+        min-height: 0
+    }
+}
+
+@media (max-width: 700px) {
+    #hvEditOverlay .hv-edit-top {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important
+    }
+
+        #hvEditOverlay .hv-edit-top > .hv-edit-contact,
+        #hvEditOverlay .hv-edit-top > .hv-edit-side,
+        #hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(3),
+        #hvEditOverlay .hv-edit-top > .hv-edit-field:nth-last-child(2),
+        #hvEditOverlay .hv-edit-top > .hv-edit-field:last-child {
+            grid-column: 1 / -1 !important;
+            grid-row: auto !important;
+        }
+
+    #hvEditOverlay .hv-edit-bottom {
+        grid-template-columns: 1fr !important
+    }
+}
+
+@media (max-width: 500px) {
+    #hvEditOverlay .hv-edit-top {
+        grid-template-columns: 1fr !important
+    }
+
+    #hvEditOverlay .hv-edit-side > .hv-edit-three {
+        grid-template-columns: 1fr !important
+    }
+
+    #hvEditOverlay .hv-edit-tiles {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important
+    }
+}
+
+/* STREAMINGCONTROL: selector de cuentas dentro de EDITAR VENTA.
+   Basado en las medidas y colores de ventas.css.
+   Afecta solo a #hvEditSelector, sin cambiar Registro, Renovar ni SQL. */
+#hvEditSelector .hv-edit-select-dialog {
+  width:min(870px,97vw)!important;
+  max-height:92dvh!important;
+  background:linear-gradient(145deg,#082648,#061a33)!important;
+}
+#hvEditSelector .hv-edit-select-body {padding:16px 20px!important;min-height:0!important;overflow:auto!important}
+#hvEditSelector .hv-edit-select-scroll {max-height:48vh!important;overflow-x:auto!important;overflow-y:auto!important;margin-top:14px!important;border:0!important;border-radius:8px!important}
+#hvEditSelector .hv-edit-select-scroll table {
+  width:100%!important;min-width:790px!important;
+  border-collapse:separate!important;border-spacing:0 5px!important;
+  table-layout:auto!important;font-size:12px!important;
+}
+#hvEditSelector .hv-edit-select-scroll th {background:transparent!important;border:0!important;padding:7px 10px!important;color:#c2d7f4!important;font-size:12px!important;white-space:nowrap!important}
+#hvEditSelector .hv-edit-select-scroll td {
+  box-sizing:border-box!important;height:54px!important;
+  padding:9px 10px!important;background:#103158!important;
+  border-top:1px solid #1c4d82!important;border-bottom:1px solid #1c4d82!important;
+  color:#e9f5ff!important;font-size:12px!important;
+  white-space:nowrap!important;vertical-align:middle!important;
+}
+#hvEditSelector .hv-edit-select-scroll td:first-child {border-left:1px solid #1c4d82!important;border-radius:7px 0 0 7px!important;width:36px!important}
+#hvEditSelector .hv-edit-select-scroll td:last-child {border-right:1px solid #1c4d82!important;border-radius:0 7px 7px 0!important}
+#hvEditSelector .hv-select-item {cursor:pointer!important}
+#hvEditSelector .hv-select-item:hover td,#hvEditSelector .hv-select-item.active td {background:#134578!important;border-color:#268cf4!important}
+#hvEditSelector .hv-select-radio {color:#83c5ff!important;font-size:19px!important;text-align:center!important}
+#hvEditSelector .hv-select-platform {display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;font-weight:700!important}
+#hvEditSelector .hv-select-platform img {
+  display:block;width:26px!important;height:26px!important;min-width:26px!important;max-width:26px!important;max-height:26px!important;
+  object-fit:contain!important;border-radius:5px!important;flex:0 0 26px!important;
+  padding:0!important;margin:0!important;
+}
+#hvEditSelector .hv-select-platform img[style*="display: none"] {display:none!important}
+#hvEditSelector .hv-select-platform strong {display:block!important;max-width:125px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important;color:#f1f7ff!important}
+#hvEditSelector .hv-select-email {max-width:195px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#hvEditSelector .hv-select-state {display:inline-block!important;border-radius:6px!important;padding:6px 9px!important;background:#076c46!important;color:#e4fff1!important;font-size:12px!important;font-weight:700!important}
+#hvEditSelector .hv-select-free {font-weight:800!important;color:#40e6a4!important;white-space:nowrap!important}
+#hvEditSelector .hv-select-people {display:flex!important;gap:4px!important;align-items:center!important;white-space:nowrap!important;min-width:108px!important}
+#hvEditSelector .hv-select-person {position:relative!important;display:inline-block!important;flex:0 0 20px!important;width:20px!important;height:24px!important;color:#129bff!important;vertical-align:middle!important}
+#hvEditSelector .hv-select-person::before {content:""!important;position:absolute!important;left:7px!important;top:1px!important;width:8px!important;height:8px!important;border-radius:50%!important;background:currentColor!important}
+#hvEditSelector .hv-select-person::after {content:""!important;position:absolute!important;left:3px!important;top:11px!important;width:16px!important;height:11px!important;border-radius:8px 8px 3px 3px!important;background:currentColor!important}
+#hvEditSelector .hv-select-person.free {color:#8ea6c5!important;opacity:.48!important}
+#hvEditSelector .hv-select-person.occupied {color:#129bff!important;opacity:1!important}
+#hvEditSelector .hv-select-list-footer {padding:11px 0 0!important}
+#hvEditSelector .hv-edit-select-hint {margin:14px 0 0!important;line-height:1.5!important}
+@media(max-width:600px){
+ #hvEditSelector .hv-edit-select-body{padding:12px!important}
+ #hvEditSelector .hv-edit-select-scroll{max-height:42vh!important}
+}
+/* Filtro de Plataforma - solo Registro de ventas */
+.hv-shell .hv-filters .hv-platform-filter {
+    flex: 0 1 205px;
+    min-width: 160px;
+}
+
+    .hv-shell .hv-filters .hv-platform-filter select {
+        width: 100%;
+    }
+
+@media(max-width:800px) {
+    .hv-shell .hv-filters .hv-platform-filter {
+        flex: 1 1 170px
+    }
+}
+/* SOLO REGISTRO DE VENTAS: botón Eliminar */
+.hv-table .hv-eliminar-form { margin:0; width:100%; }
+.hv-table .hv-eliminar-venta {
+    width:100%; min-height:32px; border:1px solid #bb4768;
+    border-radius:8px; background:#562239; color:#ffdbe4;
+    font:700 10px 'Segoe UI',Arial,sans-serif;
+    padding:6px 5px; cursor:pointer; white-space:nowrap;
+}
+.hv-table .hv-eliminar-venta:hover { background:#862b4d; border-color:#fa6488; }
+.hv-table { min-width:1580px !important; }
+    @media(min-width:1600px){
+      .hv-table th:nth-child(16){width:5% !important;}
+  .hv-table th:nth-child(10){width:8% !important;}
+  .hv-table th:nth-child(11){width:9% !important;}
+  .hv-table th:nth-child(5){width:9% !important;}
+}
+/* SOLO REGISTRO DE VENTAS: botón Eliminar */
+.hv-table .hv-eliminar-form {
+    margin: 0;
+    width: 100%;
+}
+
+.hv-table .hv-eliminar-venta {
+    width: 100%;
+    min-height: 32px;
+    border: 1px solid #bb4768;
+    border-radius: 8px;
+    background: #562239;
+    color: #ffdbe4;
+    font: 700 10px 'Segoe UI',Arial,sans-serif;
+    padding: 6px 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .hv-table .hv-eliminar-venta:hover {
+        background: #862b4d;
+        border-color: #fa6488;
+    }
+
+.hv-table {
+    min-width: 1580px !important;
+}
+
+@media(min-width:1600px) {
+    .hv-table th:nth-child(16) {
+        width: 5% !important;
+    }
+
+    .hv-table th:nth-child(10) {
+        width: 8% !important;
+    }
+
+    .hv-table th:nth-child(11) {
+        width: 9% !important;
+    }
+
+    .hv-table th:nth-child(5) {
+        width: 9% !important;
+    }
+}
+
+/* VER CLAVE - REGISTRO DE VENTAS */
+
+.hv-ver-clave {
+    background: #0c4380;
+    color: #eaf5ff;
+    border: 1px solid #168cff;
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .hv-ver-clave:hover {
+        background: #1263aa;
+    }
+
+.hv-clave-overlay[hidden] {
+    display: none !important;
+}
+
+.hv-clave-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 8, 25, .85);
+    padding: 15px;
+}
+
+.hv-clave-modal {
+    width: min(460px, 100%);
+    background: #081e3d;
+    border: 1px solid #168cff;
+    border-radius: 14px;
+    color: #fff;
+    overflow: hidden;
+}
+
+    .hv-clave-modal header,
+    .hv-clave-modal footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        background: #0a2547;
+    }
+
+    .hv-clave-modal h2 {
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .hv-clave-modal button {
+        background: #125ba9;
+        color: #fff;
+        border: 1px solid #278cff;
+        border-radius: 7px;
+        padding: 9px 12px;
+        cursor: pointer;
+    }
+
+.hv-clave-contenido {
+    padding: 20px;
+}
+
+    .hv-clave-contenido p {
+        color: #afc9e6;
+        overflow-wrap: anywhere;
+    }
+
+    .hv-clave-contenido label {
+        display: block;
+        margin-bottom: 7px;
+    }
+
+.hv-clave-fila {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+    .hv-clave-fila input {
+        flex: 1 1 180px;
+        min-width: 0;
+        background: #102f55;
+        color: #fff;
+        border: 1px solid #3576ad;
+        border-radius: 7px;
+        padding: 10px;
+    }

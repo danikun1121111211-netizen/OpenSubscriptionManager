@@ -1,0 +1,457 @@
+@page
+@model StreamingWeb.Pages.VentasModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Ventas";
+    var clientesJson = JsonSerializer.Serialize(Model.ClientesOpciones);
+    var cuentasJson = JsonSerializer.Serialize(Model.CuentasOpciones);
+}
+<link rel="stylesheet" href="~/css/ventas.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/ventas-autocompletar-cliente.css" asp-append-version="true" />
+@if (ViewContext.HttpContext.Request.Query.ContainsKey("integrado"))
+{
+    <div id="ventasIntegrado" hidden></div>
+    <style>
+      html,body{background:#06182f!important;margin:0!important;overflow:hidden!important;}
+      body > header,body > footer,.navbar,footer.border-top{display:none!important;}
+      main,.container,.container-fluid{max-width:none!important;width:100%!important;padding:0!important;margin:0!important;}
+      .ventas-pagina{display:none!important;}
+      #modalVenta.ventas-overlay{position:fixed!important;inset:0!important;display:flex!important;background:#06182f!important;padding:0!important;}
+      #modalVenta .ventas-modal{margin:auto!important;}
+    </style>
+}
+
+<style>.hv-enlaces-ventas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hv-acceso-historial{border:1px solid #2c6ca9;border-radius:9px;background:#12385f;color:#d9edff;padding:12px 15px;text-decoration:none;font-size:13px;font-weight:700}.hv-acceso-historial:hover{background:#1b4c7b;color:#fff}</style>
+<div class="ventas-pagina">
+    <header class="ventas-barra"><div><h1>Ventas</h1><p>Gestión de ventas y suscripciones</p></div><div class="hv-enlaces-ventas"><a href="/HistorialVentas" class="hv-acceso-historial">▤ Historial de ventas</a><button type="button" class="ventas-primario" onclick="abrirVenta()">＋ Nueva venta</button></div></header>
+    @if (TempData["VentaMensaje"] is string mensaje) { <div class="ventas-alerta-exito">@mensaje</div> }
+    @if (TempData["VentaError"] is string error) { <div class="ventas-alerta-error">@error</div> }
+    <div class="ventas-aviso">La disponibilidad se actualiza al registrar ventas. Las cuentas sin cupos libres no se muestran.</div>
+</div>
+<div class="ventas-overlay" id="modalVenta" role="presentation">
+    <section class="ventas-modal" role="dialog" aria-modal="true" aria-labelledby="ventaTitulo">
+        <header class="vm-cabecera"><div class="vm-titulo"><div class="vm-emblema">🛒</div><div><h2 id="ventaTitulo">Registrar venta</h2><p>Completa la información de la nueva venta</p></div></div><button type="button" class="vm-cerrar" onclick="cerrarVenta()" aria-label="Cerrar">×</button></header>
+        <form class="vm-cuerpo" method="post" id="formGuardarVenta" onsubmit="return prepararGuardadoVenta()">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Datos.ClienteId" id="postClienteId" />
+            <input type="hidden" name="Datos.CuentaStreamingId" id="postCuentaId" />
+            <input type="hidden" name="Datos.TipoCuenta" id="postTipoCuenta" />
+            <input type="hidden" name="Datos.Perfil" id="postPerfil" />
+            <input type="hidden" name="Datos.Pin" id="postPin" />
+            <input type="hidden" name="Datos.Moneda" id="postMoneda" />
+            <input type="hidden" name="Datos.PrecioTexto" id="postPrecio" />
+            <input type="hidden" name="Datos.FechaInicio" id="postInicio" />
+            <input type="hidden" name="Datos.FechaVencimiento" id="postFin" />
+            <input type="hidden" name="Datos.Observacion" id="postObservacion" />
+            <div class="vm-form-scroll">
+            <div class="ventas-alerta-error" id="ventaErrorCliente" hidden></div>
+            <div class="vm-grid-principal">
+                <div class="vm-campo vm-cliente-campo">
+                    <label for="clienteBuscar">♙ &nbsp;Cliente <b>*</b></label>
+                    <div class="vm-cliente-autocomplete" id="clienteAutocompletar">
+                        <div class="vm-cliente-input">
+                            <span aria-hidden="true">⌕</span>
+                            <input id="clienteBuscar" type="search" placeholder="Escribe o pega un nombre, teléfono o Telegram"
+                                   autocomplete="off" role="combobox" aria-autocomplete="list"
+                                   aria-expanded="false" aria-controls="clienteSugerencias" />
+                        </div>
+                        <div class="vm-cliente-sugerencias" id="clienteSugerencias" role="listbox" hidden></div>
+                        <select id="clienteVenta" onchange="seleccionarCliente()" hidden aria-hidden="true" tabindex="-1">
+                            <option value="">Seleccione un cliente</option>
+                            @foreach(var c in Model.ClientesOpciones){<option value="@c.Id">@c.Nombre</option>}
+                        </select>
+                    </div>
+                </div>
+                <div class="vm-campo"><label for="cuentaVenta">▣ &nbsp;Cuenta streaming <b>*</b></label><button type="button" id="abrirSelectorCuenta" class="vm-cuenta-abrir" onclick="abrirSelectorCuenta()"><span id="cuentaSeleccionadaTexto">Seleccione una cuenta</span><span aria-hidden="true">⌄</span></button><input type="hidden" id="cuentaVenta" value="" /></div>
+                <div class="vm-campo"><label>◇ &nbsp;Plataforma</label><div class="vm-valor-plataforma" id="plataformaVenta"><img id="plataformaLogo" alt="" class="vm-plataforma-logo" hidden /><span id="plataformaNombre">Seleccione una cuenta</span></div></div>
+                <div class="vm-contacto"><div class="vm-contacto-dato" id="numeroVenta">♧ &nbsp;Sin número registrado</div><div class="vm-contacto-dato" id="telegramVenta">✉ &nbsp;Sin Telegram registrado</div><div class="vm-contacto-botones"><a class="vm-whatsapp inactivo" id="enlaceWhatsapp" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.4C8.5 2.4 2.4 8.4 2.4 15.9c0 2.4.6 4.6 1.8 6.7L2 30l7.6-2c2 .9 4.1 1.4 6.4 1.4 7.5 0 13.6-6.1 13.6-13.6S23.5 2.4 16 2.4Zm0 24.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4.5 1.2 1.2-4.4-.3-.5a10.8 10.8 0 1 1 9.6 5.4Zm6-8.1c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.3-.7.1a8.8 8.8 0 0 1-2.6-1.6 9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.6-.7c.2-.2.2-.4.3-.6s0-.4-.1-.6l-.9-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.5a13 13 0 0 0 5 4.4c3 1.3 3 1 3.5.9.6 0 1.8-.7 2.1-1.4s.3-1.3.2-1.4-.3-.2-.6-.4Z"/></svg><span>WhatsApp</span></a><a class="vm-telegram inactivo" id="enlaceTelegram" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.2 2.2 10.7c-.9.4-.9 1.1 0 1.4l4.9 1.5 1.9 6.1c.2.7.4.9.8.9.4 0 .6-.2 1-.6l2.7-2.6 5.6 4.1c1 .6 1.7.3 1.9-.9L24 4.7c.3-1.4-.5-2-2.5-1.5ZM8 13.2l10.7-6.8c.5-.3 1-.1.6.3l-8.8 8.1-.3 3.7L8 13.2Z"/></svg><span>Telegram</span></a></div></div>
+                <div class="vm-derecha">
+                    <div class="vm-tres"><div class="vm-campo"><label for="tipoVenta">♙ &nbsp;Tipo de cuenta</label><select id="tipoVenta" onchange="cambiarTipoVenta()"><option value="Perfil">Perfil</option><option value="Cuenta completa">Cuenta completa</option></select></div><div class="vm-campo"><label for="perfilVenta">♙ &nbsp;Perfil <small>(opcional)</small></label><input id="perfilVenta" placeholder="Nombre del perfil" autocomplete="off" /></div><div class="vm-campo"><label for="pinVenta">♙ &nbsp;PIN <small>(opcional)</small></label><input id="pinVenta" placeholder="Ej. 4587" autocomplete="off" /></div></div>
+                    <div class="vm-tres"><div class="vm-campo"><label>▤ &nbsp;Moneda</label><div class="vm-monedas"><button id="botonPEN" class="activo" type="button" onclick="monedaVenta('PEN')">S/ Soles</button><button id="botonUSD" type="button" onclick="monedaVenta('USD')">$ Dólares</button></div></div><div class="vm-campo"><label for="precioVenta">◇ &nbsp;Precio</label><div class="vm-importe"><span id="simboloVenta">S/</span><input id="precioVenta" type="number" min="0" step="0.01" placeholder="0.00" oninput="calcularVistaVenta()" /></div></div><div class="vm-campo"><label for="diasVenta">▣ &nbsp;Días</label><input id="diasVenta" type="number" min="1" max="3650" value="30" oninput="cambiarDiasVenta()" /></div></div>
+                </div>
+                <div class="vm-tres vm-fila-fechas"><div class="vm-campo"><label for="inicioVenta">▣ &nbsp;Fecha de inicio</label><input id="inicioVenta" type="date" onchange="cambiarInicioVenta()" /></div><div class="vm-campo"><label for="finVenta">▣ &nbsp;Expiración</label><input id="finVenta" type="date" onchange="cambiarFinVenta()" /></div><div class="vm-campo"><label for="correoVenta">✉ &nbsp;Correo <small>(cuenta seleccionada)</small></label><input id="correoVenta" readonly placeholder="Se carga automáticamente" /></div></div>
+                <div class="vm-fila-final"><div class="vm-campo"><label for="claveVenta">♙ &nbsp;Clave <small>(no se muestra por seguridad)</small></label><input id="claveVenta" type="password" placeholder="No se copia la clave de la cuenta" autocomplete="off" readonly /></div><div class="vm-campo"><label for="observacionVenta">✎ &nbsp;Observación <small>(opcional)</small></label><input id="observacionVenta" placeholder="Ej. Renovación, cliente nuevo, etc..." /></div></div>
+            </div>
+            <section class="vm-resumen"><header><div class="vm-calc-icono">▦</div><div><h3>Resumen de la venta</h3><p>Cálculos automáticos en base al precio y días</p></div></header><div class="vm-resumen-grid"><div class="vm-mini azul"><span>◇ &nbsp;Precio</span><strong id="resPrecio">S/ 0.00</strong></div><div class="vm-mini verde"><span>⌁ &nbsp;Por día</span><strong id="resPorDia">S/ 0.00</strong></div><div class="vm-mini dorado"><span>◷ &nbsp;Días usados</span><strong id="resUsados">0</strong></div><div class="vm-mini azul"><span>▣ &nbsp;Restante</span><strong id="resRestante">30</strong></div><div class="vm-mini verde"><span>♧ &nbsp;Mi ganancia</span><strong id="resGanancia">S/ 0.00</strong></div><div class="vm-mini morado"><span>↶ &nbsp;Devolución</span><strong id="resDevolucion">S/ 0.00</strong></div></div></section>
+            </div>
+            <footer class="vm-acciones"><button type="button" class="vm-cancelar" onclick="cerrarVenta()">Cancelar</button><button type="submit" class="vm-guardar" id="botonGuardarVenta">▣ &nbsp;Guardar venta</button></footer>
+        </form>
+    </section>
+</div>
+
+<!-- Selector de cuenta: datos reales de CuentasStreaming -->
+<div class="vc-overlay" id="selectorCuentas" aria-hidden="true">
+  <section class="vc-dialogo" role="dialog" aria-modal="true" aria-labelledby="vcTitulo">
+    <header class="vc-cabecera">
+      <div class="vc-encabezado"><div class="vc-icono" aria-hidden="true">▣</div><div>
+        <h2 id="vcTitulo">Seleccionar cuenta de streaming</h2>
+        <p id="vcSubtitulo">Cuentas disponibles</p>
+      </div></div>
+      <button type="button" class="vc-cerrar" onclick="cerrarSelectorCuenta()" aria-label="Cerrar selector">×</button>
+    </header>
+    <div class="vc-contenido">
+      <label class="vc-busqueda-label" for="vcBuscar">Buscar cuenta</label>
+      <input id="vcBuscar" class="vc-busqueda" type="search" placeholder="Buscar por plataforma, correo o plan..." oninput="actualizarSelectorCuenta()" />
+      <div class="vc-tabla-scroll">
+        <table class="vc-tabla"><thead><tr><th> </th><th>Plataforma</th><th>Cuenta / Correo</th><th>Plan</th><th>Vence</th><th>Estado</th><th>Disponibles</th><th>Perfiles</th></tr></thead>
+        <tbody id="vcFilas"></tbody></table>
+      </div>
+      <div id="vcVacio" class="vc-vacio" hidden>No hay cuentas disponibles para este tipo (pueden estar ocupadas o suspendidas).</div>
+      <div class="vc-pie-lista"><span id="vcConteo"></span><div class="vc-paginas"><button type="button" onclick="cambiarPaginaCuenta(-1)" id="vcAnterior">‹</button><span id="vcPagina"></span><button type="button" onclick="cambiarPaginaCuenta(1)" id="vcSiguiente">›</button></div></div>
+      <p class="vc-nota" id="vcNotaPerfil" hidden>Azul: perfil ocupado. Ámbar: perfil reservado por promesa. Contorno: perfil libre. Las cuentas sin cupos no se muestran. El nombre de cada perfil se registra en el formulario de venta.</p>
+    </div>
+    <footer class="vc-acciones"><button type="button" class="vc-cancelar" onclick="cerrarSelectorCuenta()">Cancelar</button><button type="button" class="vc-confirmar" onclick="confirmarSelectorCuenta()" id="vcConfirmar" disabled>✓ &nbsp;Seleccionar cuenta</button></footer>
+  </section>
+</div>
+
+<style>
+/* Indicador exclusivo del selector; no modifica los estilos del resto de StreamingWeb */
+.vc-perfiles .vc-persona.reservado { color:#fbbf24!important; border-color:#f59e0b!important; filter:drop-shadow(0 0 2px #d97706); }
+.vc-perfiles .vc-persona.reservado::before, .vc-perfiles .vc-persona.reservado::after { background-color:#fbbf24!important; }
+</style>
+<script>
+    const clientesVentas = @Html.Raw(clientesJson);
+    const cuentasVentas = @Html.Raw(cuentasJson);
+    const elementoVenta = id => document.getElementById(id);
+    let monedaActual = 'PEN';
+    const dosDigitos = n => String(n).padStart(2, '0');
+    function fechaLocal(d) { return `${d.getFullYear()}-${dosDigitos(d.getMonth()+1)}-${dosDigitos(d.getDate())}`; }
+    function sumarDias(dias) { const [y,m,d] = elementoVenta('inicioVenta').value.split('-').map(Number); if (!y) return; const fecha = new Date(y,m-1,d); fecha.setDate(fecha.getDate()+dias); elementoVenta('finVenta').value = fechaLocal(fecha); }
+    function abrirVenta() { elementoVenta('modalVenta').classList.add('abierto'); }
+    function cerrarVenta() { elementoVenta('modalVenta').classList.remove('abierto'); if(document.getElementById('ventasIntegrado') && window.parent!==window) window.parent.postMessage('streaming:cerrar-registro',window.location.origin); }
+    function ponerLink(id, url) { const a=elementoVenta(id); if(url){a.href=url;a.classList.remove('inactivo');a.removeAttribute('aria-disabled');}else{a.removeAttribute('href');a.classList.add('inactivo');a.setAttribute('aria-disabled','true');} }
+    function seleccionarCliente() {
+        const c = clientesVentas.find(x => x.Id === Number(elementoVenta('clienteVenta').value));
+        const telefono = c?.Numero || '';
+        const telegram = (c?.Telegram || '').trim();
+        elementoVenta('numeroVenta').textContent = telefono ? '♧  ' + telefono : '♧  Sin número registrado';
+        elementoVenta('telegramVenta').textContent = telegram ? '✉  ' + telegram : '✉  Sin Telegram registrado';
+        const numeros = telefono.replace(/\D/g, '');
+        ponerLink('enlaceWhatsapp', numeros ? 'https://wa.me/' + (numeros.length === 9 ? '51' + numeros : numeros) : '');
+        const user = telegram.replace(/^\x40/, '');
+        ponerLink('enlaceTelegram', /^[a-zA-Z0-9_]{5,32}$/.test(user) ? 'https://t.me/' + user : '');
+    }
+
+    // Buscador de clientes: el valor que se envia sigue siendo Datos.ClienteId.
+    let clienteIndiceActivo = -1;
+    let clienteResultados = [];
+    function normalizarCliente(valor) {
+        return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
+    }
+    function ocultarSugerenciasCliente() {
+        const lista = elementoVenta('clienteSugerencias');
+        lista.hidden = true;
+        elementoVenta('clienteBuscar').setAttribute('aria-expanded', 'false');
+        clienteIndiceActivo = -1;
+    }
+    function confirmarClienteSugerido(cliente) {
+        elementoVenta('clienteVenta').value = String(cliente.Id);
+        elementoVenta('clienteBuscar').value = cliente.Nombre;
+        ocultarSugerenciasCliente();
+        elementoVenta('ventaErrorCliente').hidden = true;
+        seleccionarCliente(); // Actualiza WhatsApp y Telegram tal como antes.
+    }
+    function dibujarSugerenciasCliente() {
+        const lista = elementoVenta('clienteSugerencias');
+        lista.replaceChildren();
+        clienteResultados.forEach((c, indice) => {
+            const opcion = document.createElement('button');
+            opcion.type = 'button';
+            opcion.className = 'vm-cliente-opcion' + (indice === clienteIndiceActivo ? ' activo' : '');
+            opcion.setAttribute('role', 'option');
+            opcion.setAttribute('aria-selected', indice === clienteIndiceActivo ? 'true' : 'false');
+            const iniciales = c.Nombre.trim().split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase();
+            const avatar = document.createElement('span');
+            avatar.className = 'vm-cliente-avatar';
+            avatar.textContent = iniciales || 'CL';
+            const contenido = document.createElement('span');
+            contenido.className = 'vm-cliente-descripcion';
+            const nombre = document.createElement('strong');
+            nombre.textContent = c.Nombre;
+            const contacto = document.createElement('small');
+            contacto.textContent = [c.Numero ? 'WhatsApp: '+c.Numero : '',
+                                   c.Telegram ? 'Telegram: '+c.Telegram : ''].filter(Boolean).join('  ·  ') || 'Sin contacto';
+            contenido.append(nombre,contacto);
+            const marca = document.createElement('span');
+            marca.className = 'vm-cliente-elegir';
+            marca.textContent = 'Seleccionar';
+            opcion.append(avatar,contenido,marca);
+            opcion.addEventListener('mousedown', e=>e.preventDefault());
+            opcion.addEventListener('click',()=>confirmarClienteSugerido(c));
+            lista.append(opcion);
+        });
+        lista.hidden = clienteResultados.length === 0;
+        elementoVenta('clienteBuscar').setAttribute('aria-expanded', String(clienteResultados.length > 0));
+    }
+    function buscarSugerenciasCliente() {
+        const valor = elementoVenta('clienteBuscar').value;
+        const seleccionado = clientesVentas.find(c => String(c.Id) === elementoVenta('clienteVenta').value);
+        if (seleccionado && seleccionado.Nombre !== valor) {
+            elementoVenta('clienteVenta').value = '';
+            seleccionarCliente(); // No dejar el cliente anterior asignado si se edita la búsqueda.
+        }
+        const termino = normalizarCliente(valor);
+        clienteResultados = clientesVentas
+            .filter(c => !termino || [c.Nombre, c.Numero, c.Telegram].some(v => normalizarCliente(v).includes(termino)))
+            .sort((a,b)=> {
+                const aInicio = normalizarCliente(a.Nombre).startsWith(termino) ? 0 : 1;
+                const bInicio = normalizarCliente(b.Nombre).startsWith(termino) ? 0 : 1;
+                return aInicio-bInicio || a.Nombre.localeCompare(b.Nombre,'es');
+            }).slice(0,7);
+        clienteIndiceActivo = -1;
+        dibujarSugerenciasCliente();
+    }
+    elementoVenta('clienteBuscar').addEventListener('input', buscarSugerenciasCliente);
+    elementoVenta('clienteBuscar').addEventListener('focus', buscarSugerenciasCliente);
+    elementoVenta('clienteBuscar').addEventListener('keydown', e => {
+        if (e.key === 'Escape') { ocultarSugerenciasCliente(); return; }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (elementoVenta('clienteSugerencias').hidden) buscarSugerenciasCliente();
+            if (!clienteResultados.length) return;
+            clienteIndiceActivo = (clienteIndiceActivo + (e.key==='ArrowDown'?1:-1) + clienteResultados.length) % clienteResultados.length;
+            dibujarSugerenciasCliente();
+        }
+        if (e.key === 'Enter' && !elementoVenta('clienteSugerencias').hidden && clienteResultados.length) {
+            e.preventDefault();
+            confirmarClienteSugerido(clienteResultados[clienteIndiceActivo < 0 ? 0 : clienteIndiceActivo]);
+        }
+    });
+    document.addEventListener('click', e => {
+        if (!elementoVenta('clienteAutocompletar').contains(e.target)) ocultarSugerenciasCliente();
+    });
+
+    function mostrarErrorVenta(mensaje) {
+        const panel = elementoVenta('ventaErrorCliente');
+        panel.textContent = mensaje;
+        panel.hidden = false;
+        panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    function prepararGuardadoVenta() {
+        const clienteId = Number(elementoVenta('clienteVenta').value);
+        const cuentaId = Number(elementoVenta('cuentaVenta').value);
+        const perfil = elementoVenta('perfilVenta').value.trim();
+        const tipo = elementoVenta('tipoVenta').value;
+        const precio = Number(elementoVenta('precioVenta').value);
+        const inicio = elementoVenta('inicioVenta').value;
+        const fin = elementoVenta('finVenta').value;
+        const cuenta = cuentasVentas.find(c => c.Id === cuentaId);
+        if (!clienteId || !clientesVentas.some(c => c.Id === clienteId)) { mostrarErrorVenta('Selecciona un cliente registrado.'); return false; }
+        if (!cuenta || cuenta.TipoCuenta !== tipo || cuposLibres(cuenta) <= 0 || cuenta.Estado !== 'Activa') { mostrarErrorVenta('Selecciona una cuenta disponible del tipo elegido.'); return false; }
+        if (tipo === 'Perfil' && !perfil) { mostrarErrorVenta('Escribe el nombre del perfil para evitar vender dos veces el mismo perfil.'); return false; }
+        if (!(precio > 0) || !Number.isFinite(precio)) { mostrarErrorVenta('Escribe un precio mayor que cero.'); return false; }
+        if (!inicio || !fin || fin <= inicio) { mostrarErrorVenta('La fecha de vencimiento debe ser posterior a la de inicio.'); return false; }
+        const campos = {postClienteId:clienteId,postCuentaId:cuentaId,postTipoCuenta:tipo,postPerfil:tipo==='Perfil'?perfil:'',postPin:elementoVenta('pinVenta').value.trim(),postMoneda:monedaActual,postPrecio:precio.toFixed(2),postInicio:inicio,postFin:fin,postObservacion:elementoVenta('observacionVenta').value.trim()};
+        for (const [id, valor] of Object.entries(campos)) elementoVenta(id).value = valor;
+        elementoVenta('botonGuardarVenta').disabled = true;
+        elementoVenta('botonGuardarVenta').textContent = 'Guardando...';
+        return true;
+    }
+    // Filtrado de cuentas exclusivamente por el tipo registrado en SQL Server.
+    let vcPaginaActual = 1;
+    let vcSeleccionTemporal = null;
+    const vcTamanoPagina = 5;
+    function capacidadCuenta(c) {
+        if ((c.TipoCuenta || '').trim().toLowerCase() === 'cuenta completa') return 1;
+        const plan = (c.Plan || '').trim().toLowerCase();
+        if (plan === 'premium') return 5;
+        if (plan === 'standard' || plan === 'estándar') return 3;
+        return 0; // Plan no configurado: no se oferta por seguridad.
+    }
+    function cuposLibres(c) {
+        return Math.max(0, capacidadCuenta(c) - Number(c.Ocupados || 0));
+    }
+    function cuentasDisponibles() {
+        const tipo = elementoVenta('tipoVenta').value.trim().toLowerCase();
+        const busqueda = elementoVenta('vcBuscar').value.trim().toLowerCase();
+        return cuentasVentas.filter(c =>
+            (c.TipoCuenta || '').trim().toLowerCase() === tipo &&
+            (c.Estado || '').trim().toLowerCase() === 'activa' &&
+            cuposLibres(c) > 0 &&
+            [c.Plataforma, c.Correo, c.Plan].some(valor => (valor || '').toLowerCase().includes(busqueda))
+        );
+    }
+    function limpiarCuentaVenta() {
+        elementoVenta('cuentaVenta').value = '';
+        elementoVenta('cuentaSeleccionadaTexto').textContent = 'Seleccione una cuenta';
+        seleccionarCuenta();
+    }
+    function filtrarCuentasPorTipo() {
+        const id = Number(elementoVenta('cuentaVenta').value);
+        const elegida = cuentasVentas.find(c => c.Id === id);
+        if (!elegida || !cuentasDisponibles().some(c => c.Id === elegida.Id)) {
+            limpiarCuentaVenta();
+        }
+    }
+    function cambiarTipoVenta() {
+        limpiarCuentaVenta();
+        vcSeleccionTemporal = null;
+        abrirSelectorCuenta();
+    }
+    function abrirSelectorCuenta() {
+        const tipo = elementoVenta('tipoVenta').value;
+        vcSeleccionTemporal = Number(elementoVenta('cuentaVenta').value) || null;
+        vcPaginaActual = 1;
+        elementoVenta('vcBuscar').value = '';
+        elementoVenta('vcSubtitulo').textContent = tipo === 'Perfil' ? 'Mostrando cuentas Perfil con cupos libres (Premium: 5, Standard: 3)' : 'Mostrando cuentas completas disponibles';
+        elementoVenta('vcNotaPerfil').hidden = tipo !== 'Perfil';
+        elementoVenta('selectorCuentas').classList.add('abierto');
+        elementoVenta('selectorCuentas').setAttribute('aria-hidden','false');
+        actualizarSelectorCuenta();
+        elementoVenta('vcBuscar').focus();
+    }
+    function cerrarSelectorCuenta() {
+        elementoVenta('selectorCuentas').classList.remove('abierto');
+        elementoVenta('selectorCuentas').setAttribute('aria-hidden','true');
+        elementoVenta('abrirSelectorCuenta').focus();
+    }
+    function actualizarSelectorCuenta() {
+        const lista = cuentasDisponibles();
+        const totalPaginas = Math.max(1, Math.ceil(lista.length / vcTamanoPagina));
+        vcPaginaActual = Math.min(vcPaginaActual, totalPaginas);
+        const mostrar = lista.slice((vcPaginaActual-1)*vcTamanoPagina,vcPaginaActual*vcTamanoPagina);
+        const tbody = elementoVenta('vcFilas');
+        tbody.replaceChildren();
+        for (const c of mostrar) {
+            const fila = document.createElement('tr');
+            fila.classList.toggle('elegida',c.Id === vcSeleccionTemporal);
+            fila.tabIndex = 0;
+            fila.addEventListener('click', () => { vcSeleccionTemporal=c.Id; actualizarSelectorCuenta(); });
+            fila.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault();vcSeleccionTemporal=c.Id;actualizarSelectorCuenta(); }});
+            const celda = texto => { const td=document.createElement('td');td.textContent=texto;fila.appendChild(td);return td; };
+            const radio = document.createElement('td');
+            radio.textContent = c.Id === vcSeleccionTemporal ? '◉' : '○';
+            radio.className='vc-radio';fila.appendChild(radio);
+            const plataforma = celda(c.Plataforma || '—');
+            plataforma.className='vc-plataforma';
+            const logo = document.createElement('img');
+            logo.className='vc-logo';logo.alt=''; logo.src=urlLogoCuenta(c.Plataforma);
+            logo.onerror=()=>{logo.hidden=true;};plataforma.prepend(logo);
+            celda(c.Correo || '—');celda(c.Plan || '—');
+            const fecha = c.FechaVencimiento ? new Date(c.FechaVencimiento) : null;
+            celda(fecha && !Number.isNaN(fecha.valueOf()) ? fecha.toLocaleDateString('es-PE',{timeZone:'UTC'}) : '—');
+            const estado = celda(c.Estado || '—');estado.className='vc-estado';
+            const distintivo=document.createElement('span');distintivo.textContent=c.Estado || '—';
+            distintivo.className=(c.Estado || '').toLocaleLowerCase() === 'activa' ? 'vc-activa' : 'vc-inactiva';
+            estado.replaceChildren(distintivo);
+            const libres = cuposLibres(c);
+            const capacidad = capacidadCuenta(c);
+            const disponibilidad = celda(c.TipoCuenta === 'Perfil'
+                ? `${libres} de ${capacidad}` : 'Disponible');
+            disponibilidad.className = 'vc-cupos';
+            const visual = document.createElement('td');
+            visual.className = 'vc-perfiles';
+            if ((c.TipoCuenta || '').trim().toLowerCase() === 'perfil') {
+                for (let n = 0; n < capacidad; n++) {
+                    const figura = document.createElement('span');
+                    const totalOcupados = Number(c.Ocupados || 0);
+                    const reservasVigentes = Number(c.Reservados || 0);
+                    const ocupadosSinReserva = Math.max(0, totalOcupados - reservasVigentes);
+                    const reservado = n >= ocupadosSinReserva && n < totalOcupados;
+                    figura.className = 'vc-persona ' + (n < totalOcupados ? 'ocupado' : 'libre') + (reservado ? ' reservado' : '');
+                    figura.textContent = ''; // silueta dibujada con CSS
+                    figura.title = reservado ? 'Reservado por promesa de pago' : (n < totalOcupados ? 'Ocupado' : 'Disponible');
+                    figura.setAttribute('aria-label', figura.title);
+                    visual.appendChild(figura);
+                }
+            } else {
+                visual.textContent = '1 cuenta libre';
+            }
+            fila.appendChild(visual);
+            tbody.appendChild(fila);
+        }
+        elementoVenta('vcVacio').hidden = lista.length !== 0;
+        elementoVenta('vcConteo').textContent = `Mostrando ${mostrar.length} de ${lista.length} cuentas`;
+        elementoVenta('vcPagina').textContent = `${vcPaginaActual} / ${totalPaginas}`;
+        elementoVenta('vcAnterior').disabled = vcPaginaActual <= 1;
+        elementoVenta('vcSiguiente').disabled = vcPaginaActual >= totalPaginas;
+        elementoVenta('vcConfirmar').disabled = !lista.some(c=>c.Id === vcSeleccionTemporal);
+    }
+    function cambiarPaginaCuenta(sentido) { vcPaginaActual += sentido; actualizarSelectorCuenta(); }
+    function confirmarSelectorCuenta() {
+        const cuenta = cuentasDisponibles().find(c => c.Id === vcSeleccionTemporal);
+        if (!cuenta) return;
+        elementoVenta('cuentaVenta').value = String(cuenta.Id);
+        elementoVenta('cuentaSeleccionadaTexto').textContent = `${cuenta.Plataforma} - ${cuenta.Correo}`;
+        seleccionarCuenta();
+        cerrarSelectorCuenta();
+    }
+    function urlLogoCuenta(nombre) {
+        const dominios = {
+            'ChatGPT Plus':'chatgpt.com','Netflix':'netflix.com','Disney':'disneyplus.com',
+            'Prime Video':'primevideo.com','HBO':'max.com','Movistar TV':'movistar.com.pe',
+            'Paramount+':'paramountplus.com','Apple TV':'tv.apple.com','Cable GO':'cablego.com',
+            'DIRECTV GO':'directvgo.com','Crunchyroll':'crunchyroll.com',
+            'Universal':'universalplus.com','Spotify':'spotify.com','Drive':'drive.google.com',
+            'Deezer':'deezer.com','Tidal':'tidal.com'
+        };
+        const propios = {'HBO':'/img/plataformas/hbo-max.svg','DIRECTV GO':'/img/plataformas/directvgo.svg'};
+        return propios[nombre] || ('https://www.google.com/s2/favicons?domain=' + encodeURIComponent(dominios[nombre] || 'example.com') + '&sz=128');
+    }
+    function seleccionarCuenta() {
+        const c = cuentasVentas.find(x => x.Id === Number(elementoVenta('cuentaVenta').value));
+        const nombre = c?.Plataforma || '';
+        elementoVenta('plataformaNombre').textContent = nombre || 'Seleccione una cuenta';
+        const logo = elementoVenta('plataformaLogo');
+        if (!nombre) { logo.hidden = true; logo.removeAttribute('src'); }
+        else {
+            logo.src = urlLogoCuenta(nombre);
+            logo.hidden = false;
+            logo.onerror = () => { logo.hidden = true; };
+        }
+        elementoVenta('correoVenta').value = c?.Correo || '';
+
+    }
+    function monedaVenta(codigo) { monedaActual=codigo; elementoVenta('simboloVenta').textContent=codigo==='PEN'?'S/':'US$'; elementoVenta('botonPEN').classList.toggle('activo',codigo==='PEN'); elementoVenta('botonUSD').classList.toggle('activo',codigo==='USD'); calcularVistaVenta(); }
+    function calcularVistaVenta() {
+        const precio = Math.max(0, Number(elementoVenta('precioVenta').value) || 0);
+        const dias = Math.max(0, Math.floor(Number(elementoVenta('diasVenta').value) || 0));
+        const simbolo = monedaActual === 'PEN' ? 'S/' : 'US$';
+        const dinero = n => simbolo + ' ' + n.toFixed(2);
+        const msDia = 86400000;
+        const convertirDia = texto => {
+            if (!texto) return null;
+            const partes = texto.split('-').map(Number);
+            return partes.length === 3 ? Date.UTC(partes[0], partes[1] - 1, partes[2]) : null;
+        };
+        const inicio = convertirDia(elementoVenta('inicioVenta').value);
+        const fin = convertirDia(elementoVenta('finVenta').value);
+        const ahora = new Date();
+        const hoy = Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+        const periodoValido = dias > 0 && inicio !== null && fin !== null && fin > inicio;
+        // Días usados y restantes de la venta, dentro del periodo contratado.
+        const usados = periodoValido ? Math.min(dias, Math.max(0, Math.floor((hoy - inicio) / msDia))) : 0;
+        const restantes = periodoValido ? Math.max(0, dias - usados) : 0;
+        const porDia = periodoValido ? precio / dias : 0;
+        // Redondear la devolución al céntimo y obtener la ganancia como saldo.
+        const devolucion = periodoValido ? Math.round(precio * restantes / dias * 100) / 100 : 0;
+        const ganancia = periodoValido ? Math.round((precio - devolucion) * 100) / 100 : 0;
+        elementoVenta('resPrecio').textContent = dinero(precio);
+        elementoVenta('resPorDia').textContent = dinero(porDia);
+        elementoVenta('resUsados').textContent = usados;
+        elementoVenta('resRestante').textContent = restantes;
+        elementoVenta('resGanancia').textContent = periodoValido ? dinero(ganancia) : '—';
+        elementoVenta('resDevolucion').textContent = periodoValido ? dinero(devolucion) : '—';
+    }
+    function cambiarDiasVenta() { sumarDias(Math.max(0,Number(elementoVenta('diasVenta').value) || 0)); calcularVistaVenta(); }
+    function cambiarInicioVenta() { cambiarDiasVenta(); }
+    function cambiarFinVenta() { const a=elementoVenta('inicioVenta').value,b=elementoVenta('finVenta').value; if(a&&b){ const diferencia=Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); elementoVenta('diasVenta').value=Math.max(0,diferencia); } calcularVistaVenta(); }
+    elementoVenta('inicioVenta').value=fechaLocal(new Date());
+    cambiarDiasVenta();
+    seleccionarCliente(); filtrarCuentasPorTipo();
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && elementoVenta('selectorCuentas').classList.contains('abierto')) cerrarSelectorCuenta();});
+</script>
+
+@if (ViewContext.HttpContext.Request.Query.ContainsKey("integrado"))
+{
+    <script>
+      (function(){
+        const p=window.parent;
+        if(window.location.search.includes('guardado=1')){
+          if(p!==window)p.postMessage('streaming:venta-guardada',window.location.origin);
+        } else {
+          abrirVenta();
+        }
+      })();
+    </script>
+}
